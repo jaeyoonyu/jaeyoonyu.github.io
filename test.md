@@ -8,6 +8,9 @@ title: "Test"
 <p><a href="/assets/tools/halving-lab.html?v=118021f5" target="_blank" rel="noopener" style="display:inline-block;padding:.45em 1em;border-radius:8px;background:#19caca;color:#0f1e2e;font-weight:700;text-decoration:none">🧪 Open the Halving Lab ↗</a>
 <span style="font-size:.8em;opacity:.75">&nbsp;Pick a fund, how far it must fall, how many buys and how much: see every sell-off the rule would have bought.</span></p>
 
+<p><a href="/liquidity/" target="_blank" rel="noopener" style="display:inline-block;padding:.45em 1em;border-radius:8px;background:#1f9e74;color:#fff;font-weight:700;text-decoration:none">📊 Stocks, Rates and Liquidity ↗</a>
+<span style="font-size:.8em;opacity:.75">&nbsp;SPY and QQQ against interest rates and the Fed's liquidity since 2008, with M2, net liquidity, QT and the reverse repo explained.</span></p>
+
 Materials being tested before they move to a course page.
 
 ## 🏢 Real-Company Cases (ACC250)
