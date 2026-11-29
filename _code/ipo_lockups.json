@@ -27,7 +27,8 @@
     "share_pct": null,
     "rule": {
      "type": "days",
-     "days": 91
+     "days": 91,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -40,7 +41,8 @@
     "share_pct": null,
     "rule": {
      "type": "days",
-     "days": 91
+     "days": 91,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -66,7 +68,8 @@
     "share_pct": null,
     "rule": {
      "type": "days",
-     "days": 181
+     "days": 181,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -79,7 +82,8 @@
     "share_pct": null,
     "rule": {
      "type": "days",
-     "days": 211
+     "days": 211,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -92,7 +96,8 @@
     "share_pct": null,
     "rule": {
      "type": "days",
-     "days": 366
+     "days": 366,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -149,7 +154,8 @@
     "share_pct": null,
     "rule": {
      "type": "days",
-     "days": 31
+     "days": 31,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -258,7 +264,8 @@
     "share_pct": 25,
     "rule": {
      "type": "days",
-     "days": 90
+     "days": 91,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -570,7 +577,8 @@
     "share_pct": 15,
     "rule": {
      "type": "days",
-     "days": 91
+     "days": 91,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -593,7 +601,8 @@
      },
      {
       "type": "days",
-      "days": 91
+      "days": 91,
+      "on_day": true
      },
      {
       "type": "price",
@@ -809,8 +818,9 @@
       "type": "earnings",
       "nth": 1,
       "quarter_end": "2025-03-31",
-      "offset_trading_days": 2,
-      "earliest_days": null
+      "offset_trading_days": 3,
+      "earliest_days": null,
+      "note": "lock-up ends at the close of the 2nd trading day; shares free the next trading day"
      },
      {
       "type": "price",
@@ -835,8 +845,9 @@
       "type": "earnings",
       "nth": 2,
       "quarter_end": "2025-06-30",
-      "offset_trading_days": 2,
-      "earliest_days": null
+      "offset_trading_days": 3,
+      "earliest_days": null,
+      "note": "lock-up ends at the close of the 2nd trading day; shares free the next trading day"
      },
      {
       "type": "days",
@@ -1168,7 +1179,8 @@
     "share_pct": 7,
     "rule": {
      "type": "days",
-     "days": 70
+     "days": 70,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -1181,7 +1193,8 @@
     "share_pct": 7,
     "rule": {
      "type": "days",
-     "days": 90
+     "days": 90,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -1194,7 +1207,8 @@
     "share_pct": 7,
     "rule": {
      "type": "days",
-     "days": 105
+     "days": 105,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -1207,7 +1221,8 @@
     "share_pct": 7,
     "rule": {
      "type": "days",
-     "days": 120
+     "days": 120,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -1220,7 +1235,8 @@
     "share_pct": 7,
     "rule": {
      "type": "days",
-     "days": 135
+     "days": 135,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -1278,7 +1294,8 @@
     "share_pct": 10,
     "rule": {
      "type": "days",
-     "days": 280
+     "days": 280,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -1307,7 +1324,8 @@
     "share_pct": 10,
     "rule": {
      "type": "days",
-     "days": 340
+     "days": 340,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -1320,7 +1338,8 @@
     "share_pct": 20,
     "rule": {
      "type": "days",
-     "days": 366
+     "days": 366,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -1368,7 +1387,8 @@
     "share_pct": 10,
     "rule": {
      "type": "days",
-     "days": 0
+     "days": 0,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -1419,7 +1439,8 @@
     "share_pct": 6.0,
     "rule": {
      "type": "days",
-     "days": 27
+     "days": 27,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -1432,7 +1453,8 @@
     "share_pct": 6.0,
     "rule": {
      "type": "days",
-     "days": 48
+     "days": 48,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -1445,7 +1467,8 @@
     "share_pct": 7.0,
     "rule": {
      "type": "days",
-     "days": 62
+     "days": 62,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -1458,7 +1481,8 @@
     "share_pct": 7.0,
     "rule": {
      "type": "days",
-     "days": 76
+     "days": 76,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -1594,7 +1618,8 @@
     "share_pct": 1.8,
     "rule": {
      "type": "days",
-     "days": 27
+     "days": 27,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -1607,7 +1632,8 @@
     "share_pct": 1.8,
     "rule": {
      "type": "days",
-     "days": 48
+     "days": 48,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -1620,7 +1646,8 @@
     "share_pct": 2.1,
     "rule": {
      "type": "days",
-     "days": 62
+     "days": 62,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -1633,7 +1660,8 @@
     "share_pct": 2.1,
     "rule": {
      "type": "days",
-     "days": 76
+     "days": 76,
+     "on_day": true
     },
     "combine": null,
     "alternatives": [],
@@ -1757,7 +1785,8 @@
      },
      {
       "type": "days",
-      "days": 180
+      "days": 180,
+      "on_day": true
      }
     ],
     "condition": "Earlier of 6:00 AM ET on the second full trading day after the Q1 2027 earnings release or immediately after the close of trading on the 180th day.",
