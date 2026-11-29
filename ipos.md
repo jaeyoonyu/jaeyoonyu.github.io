@@ -3,7 +3,7 @@ layout: page
 title: "Big IPOs: from Confidential Filing to the First Year"
 permalink: /ipos/
 ---
-<!-- Written by _code/ipo_table.py; do not edit by hand. Last run 2026-11-29 14:51 UTC. -->
+<!-- Written by _code/ipo_table.py; do not edit by hand. Last run 2026-11-29 15:10 UTC. -->
 <div class="ip" markdown="1">
 <style>
 .ip table { display: table !important; overflow: visible !important; width: auto !important; max-width: none;
