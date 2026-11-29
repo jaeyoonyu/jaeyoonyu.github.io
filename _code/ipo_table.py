@@ -165,8 +165,11 @@ def release_date(rule, a, cal):
     pdate, earn, c = a["pdate"], a["earn"], a["px_all"]["Close"]
     typ = rule.get("type")
     if typ == "days":
-        end = pdate + pd.Timedelta(days=int(rule["days"]))
-        return tday(cal, end + pd.Timedelta(days=1)) if end < cal[-1] else ("future", end + pd.Timedelta(days=1))
+        # "during the period ending N days after the prospectus" -> free the day after day N;
+        # "on (or after) the date that is N days after the prospectus" (on_day) -> free on day N itself
+        n = int(rule["days"])
+        free = pdate + pd.Timedelta(days=1 if n == 0 else n + (0 if rule.get("on_day") else 1))  # 0 = the first trading day
+        return tday(cal, free) if free <= cal[-1] else ("future", free)
     if typ == "date":
         d = pd.Timestamp(rule["date"])
         return tday(cal, d) if d <= cal[-1] else ("future", d)
