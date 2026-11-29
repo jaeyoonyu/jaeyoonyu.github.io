@@ -1,0 +1,291 @@
+{
+  "GM": {
+    "primary_shares": 0,
+    "secondary_shares": 478000000,
+    "shares_after": 1500000000,
+    "concurrent_private_placement_shares": 0,
+    "private_placement_included_in_after": null,
+    "classes_after": {
+      "Common stock": 1500000000
+    },
+    "quote_offered": "Selling stockholders, including the United States Department of the Treasury, are offering 478,000,000 shares of our common stock. We are not selling any shares of our common stock in this offering.",
+    "quote_after": "Common stock to be outstanding immediately after this offering 1,500,000,000 shares",
+    "notes": "Single class. Concurrent public offering of 87,000,000 Series B preferred shares (mandatory convertible, up to 131,822,400 common) is excluded from shares_after; it is a registered public offering, not a private placement. Pre-IPO outstanding 1,500,000,000 as of Nov 2, 2010."
+  },
+  "META": {
+    "primary_shares": 180000000,
+    "secondary_shares": 241233615,
+    "shares_after": 2138085037,
+    "concurrent_private_placement_shares": 0,
+    "private_placement_included_in_after": null,
+    "classes_after": {
+      "Class A": 633492418,
+      "Class B": 1504592619
+    },
+    "quote_offered": "Class A common stock offered By us 180,000,000 shares By the selling stockholders 241,233,615 shares Total 421,233,615 shares",
+    "quote_after": "Total Class A and Class B common stock to be outstanding after our initial public offering 2,138,085,037 shares",
+    "notes": "Base: 117,549,393 Class A + 1,780,535,644 Class B outstanding as of Mar 31, 2012, plus 60,000,000 Class B issued on Zuckerberg's option exercise (30,200,000 of which he sells as Class A within the secondary count) = 1,958,085,037."
+  },
+  "SNAP": {
+    "primary_shares": 145000000,
+    "secondary_shares": 55000000,
+    "shares_after": 1157213232,
+    "concurrent_private_placement_shares": 0,
+    "private_placement_included_in_after": null,
+    "classes_after": {
+      "Class A": 661834416,
+      "Class B": 279490968,
+      "Class C": 215887848
+    },
+    "quote_offered": "Class A common stock offered by us 145,000,000 shares Class A common stock offered by the selling stockholders 55,000,000 shares",
+    "quote_after": "Total Class A common stock, Class B common stock, and Class C common stock to be outstanding after this offering 1,157,213,232 shares",
+    "notes": "Base: 512,516,855 A + 283,808,529 B + 215,887,848 C as of Dec 31, 2016."
+  },
+  "LYFT": {
+    "primary_shares": 32500000,
+    "secondary_shares": 0,
+    "shares_after": 285877300,
+    "concurrent_private_placement_shares": 0,
+    "private_placement_included_in_after": null,
+    "classes_after": {
+      "Class A": 273097591,
+      "Class B": 12779709
+    },
+    "quote_offered": "Class A common stock offered by us 32,500,000 shares",
+    "quote_after": "Class A and Class B common stock to be outstanding after this offering 285,877,300 shares",
+    "notes": "No selling stockholders. Base: 240,597,591 A + 12,779,709 B as of Dec 31, 2018."
+  },
+  "PINS": {
+    "primary_shares": 75000000,
+    "secondary_shares": 0,
+    "shares_after": 529372774,
+    "concurrent_private_placement_shares": 0,
+    "private_placement_included_in_after": null,
+    "classes_after": {
+      "Class A": 75000000,
+      "Class B": 454372774
+    },
+    "quote_offered": "Class A common stock we are offering 75,000,000 shares.",
+    "quote_after": "Total Class A common stock and Class B common stock to be outstanding after this offering 529,372,774 shares (or 540,622,774 shares if the underwriters exercise their option \u2026)",
+    "notes": "No selling stockholders. Base: 0 A + 454,372,774 B as of Dec 31, 2018."
+  },
+  "ZM": {
+    "primary_shares": 9911434,
+    "secondary_shares": 10958131,
+    "shares_after": 256388371,
+    "concurrent_private_placement_shares": 2777777,
+    "private_placement_included_in_after": true,
+    "classes_after": {
+      "Class A": 24070086,
+      "Class B": 232318285
+    },
+    "quote_offered": "Class A common stock offered by us 9,911,434 shares Class A common stock offered by the selling stockholders 10,958,131 shares",
+    "quote_after": "Total Class A and Class B common stock to be outstanding after this offering and the concurrent private placement 256,388,371 shares",
+    "notes": "Salesforce Ventures concurrent private placement of 2,777,777 Class A shares is included in shares_after. Base stated: 422,744 A + 242,993,239 B = 243,415,983; reconciling to 243,699,160 requires adding 283,177 shares issued on option exercises by selling stockholders (stated in assumptions)."
+  },
+  "UBER": {
+    "primary_shares": 180000000,
+    "secondary_shares": 0,
+    "shares_after": 1682521965,
+    "concurrent_private_placement_shares": 11111112,
+    "private_placement_included_in_after": true,
+    "classes_after": {
+      "Common stock": 1682521965
+    },
+    "quote_offered": "Uber Technologies, Inc. is offering 180,000,000 shares of its common stock. The selling stockholders identified in this prospectus are offering 27,000,000 shares of common stock if and to the extent that the underwriters exercise their option \u2026",
+    "quote_after": "Common stock to be outstanding after this offering and the private placement 1,682,521,965 shares",
+    "notes": "Selling stockholders' 27,000,000 shares are ONLY the over-allotment option, so base secondary = 0. PayPal $500M private placement of 11,111,112 shares is included in shares_after. Pre-IPO base stated only as rounded '1,491.4 million shares' as of Dec 31, 2018; implied exact 1,491,410,853."
+  },
+  "SNOW": {
+    "primary_shares": 28000000,
+    "secondary_shares": 0,
+    "shares_after": 276694828,
+    "concurrent_private_placement_shares": 4166666,
+    "private_placement_included_in_after": true,
+    "classes_after": {
+      "Class A": 36208709,
+      "Class B": 240486119
+    },
+    "quote_offered": "Class A common stock offered 28,000,000 shares",
+    "quote_after": "Total Class A common stock and Class B common stock to be outstanding after this offering, the concurrent private placements, and the secondary transaction by one of our stockholders 276,694,828 shares",
+    "notes": "All 28,000,000 IPO shares sold by the company (proceeds to us $3,254,160,000 = 28M x $116.22); no selling stockholders in IPO. Concurrent private placements: Salesforce Ventures and Berkshire Hathaway 2,083,333 each = 4,166,666, included in shares_after. Separately Berkshire buys 4,042,043 existing shares from a stockholder in a private secondary transaction (not part of the IPO, no new shares; it converts B to A so it shifts the class split only). Base: 0 A + 244,528,162 B as of Jul 31, 2020."
+  },
+  "ABNB": {
+    "primary_shares": 50000000,
+    "secondary_shares": 1323531,
+    "shares_after": 597448251,
+    "concurrent_private_placement_shares": 0,
+    "private_placement_included_in_after": null,
+    "classes_after": {
+      "Class A": 98682548,
+      "Class B": 489565703,
+      "Class C": 0,
+      "Class H": 9200000
+    },
+    "quote_offered": "We are offering 50,000,000 shares of our Class A common stock. The selling stockholders identified in this prospectus are offering 1,323,531 shares of Class A common stock.",
+    "quote_after": "Total Class A, Class B, Class C, and Class H common stock to be outstanding after this offering 597,448,251 shares (or 602,448,251 shares if the underwriters exercise \u2026)",
+    "notes": "Includes 9,200,000 non-voting Class H shares held by wholly-owned Host Endowment Fund subsidiary. Base: 47,359,017 A + 490,889,234 B + 0 C + 9,200,000 H."
+  },
+  "DASH": {
+    "primary_shares": 33000000,
+    "secondary_shares": 0,
+    "shares_after": 317656521,
+    "concurrent_private_placement_shares": 0,
+    "private_placement_included_in_after": null,
+    "classes_after": {
+      "Class A": 286343071,
+      "Class B": 31313450,
+      "Class C": 0
+    },
+    "quote_offered": "Class A common stock offered by us 33,000,000 shares",
+    "quote_after": "Class A, Class B, and Class C common stock to be outstanding after this offering 317,656,521 shares",
+    "notes": "No selling stockholders. Over-allotment option size not shown in the excerpt. Base: 253,343,071 A + 31,313,450 B as of Sep 30, 2020."
+  },
+  "CPNG": {
+    "primary_shares": 100000000,
+    "secondary_shares": 30000000,
+    "shares_after": 1715140797,
+    "concurrent_private_placement_shares": 0,
+    "private_placement_included_in_after": null,
+    "classes_after": {
+      "Class A": 1540337807,
+      "Class B": 174802990
+    },
+    "quote_offered": "Class A common stock offered by us 100,000,000 shares Class A common stock offered by the selling stockholders 30,000,000 shares",
+    "quote_after": "Total Class A common stock and Class B common stock to be outstanding after this offering 1,715,140,797 shares",
+    "notes": "Class B after not stated separately; derived as total minus Class A = 174,802,990. No over-allotment option. RECONCILIATION GAP: stated base 1,260,155,178 A + 174,802,990 B + 171,755,974 A from convertible notes = 1,606,714,142, but shares_after \u2212 primary = 1,615,140,797 (gap 8,426,655). Also the text says 1,200,000 B convert to A on Kim's sale, which would make B 173,602,990, yet total \u2212 A = 174,802,990. The excerpt does not explain the difference; check Capitalization section."
+  },
+  "HOOD": {
+    "primary_shares": 52375000,
+    "secondary_shares": 2625000,
+    "shares_after": 842404025,
+    "concurrent_private_placement_shares": 0,
+    "private_placement_included_in_after": null,
+    "classes_after": {
+      "Class A": 710596801,
+      "Class B": 131807224,
+      "Class C": 0
+    },
+    "quote_offered": "Class A common stock offered by us 52,375,000 shares. Class A common stock offered by the selling stockholders 2,625,000 shares.",
+    "quote_after": "Total common stock to be outstanding after this offering 842,404,025 shares (or 847,904,025 shares if the underwriters exercise in full \u2026)",
+    "notes": "Excerpt cuts off before the 'based on \u2026 shares outstanding' sentence, so pre-IPO base cannot be verified from the file; implied pre-IPO = 790,029,025."
+  },
+  "RIVN": {
+    "primary_shares": 153000000,
+    "secondary_shares": 0,
+    "shares_after": 868277142,
+    "concurrent_private_placement_shares": 0,
+    "private_placement_included_in_after": null,
+    "classes_after": {
+      "Class A": 860452142,
+      "Class B": 7825000
+    },
+    "quote_offered": "Class A common stock offered by us 153,000,000 shares.",
+    "quote_after": "Total Class A and Class B common stock to be outstanding after this offering 868,277,142 shares (or 891,227,142 shares if the underwriters exercise \u2026)",
+    "notes": "No selling stockholders. Cornerstone indications of interest (up to $5.0B) are purchases within the IPO, not a private placement. Base: 707,452,142 A + 7,825,000 B as of Jun 30, 2021 after the Transactions. Excludes 8,244,312 Class A shares issued to Forever by Rivian."
+  },
+  "CART": {
+    "primary_shares": 14100000,
+    "secondary_shares": 7900000,
+    "shares_after": 276653464,
+    "concurrent_private_placement_shares": 0,
+    "private_placement_included_in_after": false,
+    "classes_after": {
+      "Common stock": 276653464
+    },
+    "quote_offered": "We are offering 14,100,000 shares of common stock and the selling stockholders identified in this prospectus are offering an additional 7,900,000 shares of common stock.",
+    "quote_after": "Common stock to be outstanding after this offering 276,653,464 shares (or 279,953,464 shares if the underwriters exercise \u2026)",
+    "notes": "Concurrent private placement is $175M of Series A redeemable convertible PREFERRED stock to PepsiCo (number of preferred shares not stated), not common stock; the 5,833,333 as-converted common shares are expressly EXCLUDED from shares_after. Recorded as 0 common shares. Single common class in summary (excerpt mentions non-voting common issuable on RSUs, but outstanding figure is a single 'common stock' total). Base: 262,553,464 as of Jun 30, 2023."
+  },
+  "RDDT": {
+    "primary_shares": 15276527,
+    "secondary_shares": 6723473,
+    "shares_after": 158993090,
+    "concurrent_private_placement_shares": 0,
+    "private_placement_included_in_after": null,
+    "classes_after": {
+      "Class A": 36879787,
+      "Class B": 122113303,
+      "Class C": 0
+    },
+    "quote_offered": "Class A common stock offered by us 15,276,527 shares Class A common stock offered by the selling stockholders 6,723,473 shares",
+    "quote_after": "Class A, Class B, and Class C common stock to be outstanding immediately after this offering 158,993,090 shares (or 162,293,090 shares if the underwriters exercise \u2026)",
+    "notes": "Base: 21,603,260 A + 122,113,303 B as of Dec 31, 2023."
+  },
+  "CRWV": {
+    "primary_shares": 36590000,
+    "secondary_shares": 910000,
+    "shares_after": 464099446,
+    "concurrent_private_placement_shares": 8750000,
+    "private_placement_included_in_after": true,
+    "classes_after": {
+      "Class A": 345997406,
+      "Class B": 118102040,
+      "Class C": 0
+    },
+    "quote_offered": "Class A common stock offered by us 36,590,000 shares. Class A common stock offered by the selling stockholders 910,000 shares.",
+    "quote_after": "Total Class A, Class B, and Class C common stock to be outstanding after this offering and the concurrent share issuance 464,099,446 shares (or 469,724,446 shares if \u2026)",
+    "notes": "Concurrent share issuance to OpenAI of 8,750,000 Class A shares ($350M at IPO price, no cash proceeds; issued under the master services agreement) is included in shares_after. Excerpt cuts off before the 'based on' sentence; implied pre-IPO = 418,759,446."
+  },
+  "FIG": {
+    "primary_shares": 12472657,
+    "secondary_shares": 24464423,
+    "shares_after": 487460903,
+    "concurrent_private_placement_shares": 0,
+    "private_placement_included_in_after": null,
+    "classes_after": {
+      "Class A": 407680914,
+      "Class B": 79779989,
+      "Class C": 0
+    },
+    "quote_offered": "Class A common stock offered by us ....... 12,472,657 shares. Class A common stock offered by the selling stockholders ................................. 24,464,423 shares.",
+    "quote_after": "Total Class A, Class B, and Class C common stock to be outstanding after this offering ............................................... 487,460,903 shares.",
+    "notes": "Over-allotment option (5,540,561) is entirely from selling stockholders, so it does not change shares_after. Base: 395,208,257 A + 79,779,989 B as of Mar 31, 2025."
+  },
+  "CBRS": {
+    "primary_shares": 30000000,
+    "secondary_shares": 0,
+    "shares_after": 215110345,
+    "concurrent_private_placement_shares": 0,
+    "private_placement_included_in_after": null,
+    "classes_after": {
+      "Class A": 30000000,
+      "Class B": 185110345,
+      "Class N": 0
+    },
+    "quote_offered": "Cerebras Systems Inc. is offering 30,000,000 shares of its Class A common stock.",
+    "quote_after": "Total Class A common stock, Class B common stock, and Class N common stock to be outstanding after this offering \u2026 215,110,345 shares (or 219,610,345 shares if \u2026)",
+    "notes": "No selling stockholders. Base: 0 A + 185,110,345 B + 0 N as of Dec 31, 2025. Excludes 3,682,000 Class N shares issued after Dec 31, 2025 and OpenAI warrant shares."
+  },
+  "SPCX": {
+    "primary_shares": 555555555,
+    "secondary_shares": 0,
+    "shares_after": 13075865175,
+    "concurrent_private_placement_shares": 0,
+    "private_placement_included_in_after": null,
+    "classes_after": {
+      "Class A": 7380196910,
+      "Class B": 5695668265
+    },
+    "quote_offered": "We are offering 555,555,555 shares of our Class A common stock.",
+    "quote_after": "Class A common stock outstanding immediately after this offering ................................................ 7,380,196,910 shares (or 7,463,530,243 shares if \u2026). Class B common stock outstanding immediately after this offering ................................................ 5,695,668,265 shares.",
+    "notes": "No total given in the section; shares_after is the sum of Class A + Class B. Only two classes outstanding after the offering (former Class C reclassified per 'Class C Reclassification'). Class B includes 1,302,072,285 unvested restricted Class B shares held by Musk. Base: 6,824,641,355 A + 5,695,668,265 B as of Mar 31, 2026."
+  },
+  "ANT": {
+    "primary_shares": 956351354,
+    "secondary_shares": 23648646,
+    "shares_after": 13219642276,
+    "concurrent_private_placement_shares": 313253007,
+    "private_placement_included_in_after": true,
+    "classes_after": {
+      "Class A": 7583103996,
+      "Class N": 5636538278,
+      "Class T": 1,
+      "Class E": 0,
+      "Class F": 1
+    },
+    "quote_offered": "Class A common stock offered by us 956,351,354 shares Class A common stock offered by the selling stockholders 23,648,646 shares",
+    "quote_after": "Class A, Class N, Class T, Class E, and Class F common stock to be outstanding after this offering and the concurrent private placement 13,219,642,276 shares (or 13,366,642,276 shares if \u2026)",
+    "notes": "Concurrent private placement of Class N stock ($26.0B) to Google 120,481,927, NVIDIA 120,481,927, AMD 30,120,481, Broadcom 12,048,192, Micron 12,048,192, Microsoft 12,048,192, TSMC 6,024,096 = 313,253,007 (summed by me; no aggregate share count stated), included in shares_after. Total includes 1 Class T and 1 Class F share (no economic rights). Excerpt cuts off before the 'based on' sentence; implied pre-IPO = 11,950,037,915."
+  }
+}

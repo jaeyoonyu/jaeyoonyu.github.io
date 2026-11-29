@@ -73,7 +73,7 @@ MID = re.compile(r"assumed initial public offering price of \$\s?" + N + r" per 
 PRICE = re.compile(r"(?:initial )?public offering price (?:per share )?(?:of our common stock )?(?:is|of) \$\s?" + N, re.I)
 SIZE = re.compile(r"([\d,]{7,}) Shares", re.I)
 FIXED = re.compile(r"expect the initial public offering price to be \$\s?" + N + r" per share", re.I)  # SpaceX set one price, no range
-COLORS = ["#2a78d4", "#8c5a2b", "#8a5cc9", "#111111", "#1f9e74", "#e0567a", "#3b8ea5", "#e08a1e", "#d6532c", "#c79a00"]
+COLORS = ["#2a78d4", "#8c5a2b", "#8a5cc9", "#0b7a75", "#1f9e74", "#e0567a", "#3b8ea5", "#e08a1e", "#d6532c", "#c79a00"]
 
 plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.alpha": .22,
                      "font.size": 11, "axes.unicode_minus": False, "text.parse_math": False, "figure.facecolor": "white"})
@@ -178,12 +178,19 @@ def release_date(rule, a, cal):
             after = after[int(rule["nth"]) - 1:]
         if not after:
             return ("pending", rule.get("quarter_end"))
-        d = tday(cal, after[0], int(rule.get("offset_trading_days") or 0))
+        if rule.get("offset_calendar_days"):  # e.g. "the 13th day after the earnings release"
+            d = tday(cal, after[0] + pd.Timedelta(days=int(rule["offset_calendar_days"])))
+        else:
+            d = tday(cal, after[0], int(rule.get("offset_trading_days") or 0))
+        if d is None or d > cal[-1] or after[0] > cal[-1]:
+            return ("pending", rule.get("quarter_end"))
         if rule.get("earliest_days"):
             floor = tday(cal, pdate + pd.Timedelta(days=int(rule["earliest_days"]) + 1))
             d = max(d, floor) if floor is not None else d
         return d
     if typ == "price":
+        if rule.get("pct_above_ipo") is None:  # e.g. a market-cap test: not computed
+            return ("test", None)
         lvl = a["price"] * (1 + float(rule["pct_above_ipo"]) / 100)
         start = str(rule.get("start_after") or "")
         m = re.search(r"(\d+)\s*(?:calendar )?days", start)
@@ -224,6 +231,15 @@ def lockups(a, terms):
             x["day_n"] = (x["when"] - a["day1"]).days
             x.update(reaction(a, x["when"]))
         out.append(x)
+    # A price-tested early release that would only come after the main expiry never mattered: by then the shares were free anyway
+    exp = [x["when"] for x in out if x["when"] is not None and re.search(r"expir|restricted period ends", x.get("label", ""), re.I)]
+    if exp:
+        for x in out:
+            rules = [x.get("rule")] + (x.get("alternatives") or [])
+            if x["when"] is not None and x["when"] > min(exp) and any(r and r.get("type") == "price" for r in rules):
+                for k in ("when", "day_n", "r", "m", "x", "path", "spath"):
+                    x.pop(k, None)
+                x["when"], x["status"] = None, ("moot", None)
     out.sort(key=lambda x: (x["when"] is None, x["when"] or pd.Timestamp.max))
     return out
 
@@ -279,7 +295,31 @@ def analyze(t, rows, earn, terms, sh=None):
         a.update(cap_after=p * sh["shares_after"], cap_before=p * (sh["shares_after"] - new - pp),
                  primary=p * new, secondary=p * (sh.get("secondary_shares") or 0), pp=p * pp, shares_note=sh.get("notes", ""))
     a["locks"] = lockups(a, terms)
+    a["main_lock"] = main_lock(a)
     return a
+
+
+def main_lock(a):
+    """The expiry that frees the bulk of the locked shares: the latest release within ~200 days of pricing,
+    preferring ones labeled as an expiry (later items are usually side deals: private placements, founders, single holders).
+    Returns (release, date, estimated) or None; estimated = the earnings date is not known yet, so the day-count cap is used."""
+    cand = []
+    for x in a["locks"]:
+        d, est = x["when"], False
+        if d is None and isinstance(x["status"], tuple) and x["status"][0] == "future":
+            d = x["status"][1]
+        if d is None:
+            rules = [x.get("rule")] + (x.get("alternatives") or [])
+            days = [r["days"] for r in rules if r and r.get("type") == "days"]
+            if days and x.get("combine") != "latest":
+                d, est = a["pdate"] + pd.Timedelta(days=min(days) + 1), True
+        if d is not None and (d - a["pdate"]).days <= 200:
+            cand.append((d, est, x))
+    if not cand:
+        return None
+    pref = [c for c in cand if re.search(r"expir|restricted period ends", c[2].get("label", ""), re.I)] or cand
+    d, est, x = max(pref, key=lambda c: c[0])
+    return x, d, est
 
 
 # ---------------------------------------------------------------- figures
@@ -346,7 +386,8 @@ def fig_paths(A, path):
         col = COLORS[k % len(COLORS)]
         ax.plot(np.arange(len(c)), c, color=col, lw=1.7, zorder=4)
         ax.annotate(f"{a['name']} {a['ret']:+.0%}" + ("" if a["full"] else f" ({a['n']}d)"), (len(c) - 1, c[-1]),
-                    xytext=(5, 0), textcoords="offset points", va="center", fontsize=9, color=col)
+                    xytext=(5, 0), textcoords="offset points", va="center", fontsize=9, color=col, zorder=6,
+                    bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=.85))
     ax.axhline(1, color="k", lw=1)
     ax.set_yscale("log")
     ax.yaxis.set_major_formatter(mt.FuncFormatter(lambda v, _: f"×{v:g}"))
@@ -400,7 +441,8 @@ def fig_each(A, path):
 
 
 def fig_lockup(A, path):
-    ev = [(a, x) for a in A for x in a["locks"] if x.get("path") is not None]
+    # one event per company: its final expiry (the last release with prices on both sides), so staged schedules don't count many times
+    ev = [(a, a["main_lock"][0]) for a in A if a["main_lock"] and a["main_lock"][0].get("path") is not None]
     fig, ax = plt.subplots(figsize=(13, 5.6))
     xs = np.arange(-10, 11)
     rel = []
@@ -409,7 +451,7 @@ def fig_lockup(A, path):
         rel.append(y)
         ax.plot(xs, (y - 1) * 100, color="#c9d1da", lw=.9)
     R = np.array(rel)
-    ax.plot(xs, (np.median(R, axis=0) - 1) * 100, color="#d6532c", lw=2.6, label=f"Median of {len(R)} releases")
+    ax.plot(xs, (np.median(R, axis=0) - 1) * 100, color="#d6532c", lw=2.6, label=f"Median of {len(R)} companies' main lock-up expiries")
     ax.plot(xs, (R.mean(axis=0) - 1) * 100, color="#111", lw=1.6, ls="--", label="Mean")
     ax.axvline(0, color="#e08a1e", lw=1.4, ls="--")
     ax.text(0.3, ax.get_ylim()[1] * .9 if ax.get_ylim()[1] > 0 else 1, "first day the shares are free", color="#e08a1e", fontsize=9.5)
@@ -451,6 +493,10 @@ def lock_cell(x):
         return f'{D(x["when"])}<small>day {x["day_n"]}</small>'
     st = x["status"]
     if isinstance(st, tuple):
+        if st[0] == "moot":
+            return "price test not met before the expiry<small>did not apply</small>"
+        if st[0] == "test":
+            return "if a market-value test is met<small>not computed</small>"
         if st[0] == "future":
             return f'{D(st[1])}<small>scheduled</small>'
         if st[0] == "pending":
@@ -458,6 +504,17 @@ def lock_cell(x):
         if st[0] == "not met":
             return "price test not met<small>so far</small>"
     return "—"
+
+
+def next_release(a):
+    """The next lock-up release after the last close, in words."""
+    fut = [x["status"][1] for x in a["locks"] if isinstance(x["status"], tuple) and x["status"][0] == "future"]
+    fut += [x["when"] for x in a["locks"] if x["when"] is not None and x["when"] > a["end"]]
+    if fut:
+        return f"next lock-up release {D(min(fut))}"
+    if any(isinstance(x["status"], tuple) and x["status"][0] == "pending" for x in a["locks"]):
+        return "next lock-up release after its next earnings report"
+    return "all lock-ups released"
 
 
 def page(A):
@@ -468,10 +525,10 @@ def page(A):
         d1 = a["close1"] / a["price"] - 1
         rows.append(
             f'<tr><th>{a["name"]}<small>{a["t"]} · {a["exch"]}</small></th>'
-            f'<td>{D(a["drs"]) if a["drs"] else "—"}' + (f'<small>{a["n_drs"]} drafts</small>' if a["n_drs"] > 1 else "") + "</td>"
-            f'<td>{D(a["pub"])}<small>' + (f'{a["conf_days"]} days later' if a["conf_days"] is not None else "") + "</small></td>"
-            f'<td>{rg}</td><td><b>${a["price"]:g}</b><small class="{vs}">{a["vs"]}</small><small>{P(a["vs_first"])} vs 1st mid</small></td>'
-            + (f'<td>{money(a["cap_before"])} → <b>{money(a["cap_after"])}</b><small>new {money(a["primary"])}'
+            + (f'<td>{D(a["drs"])}<br>→ {D(a["pub"])}<small>{a["n_drs"]} draft{"s" if a["n_drs"] > 1 else ""} · {a["conf_days"]} days</small></td>'
+               if a["drs"] else f'<td>—<br>→ {D(a["pub"])}<small>public from the start</small></td>')
+            + f'<td>{rg}</td><td><b>${a["price"]:g}</b><small class="{vs}">{a["vs"]}</small><small>{P(a["vs_first"])} vs 1st mid</small></td>'
+            + (f'<td>{money(a["cap_before"])} → <b>{money(a["cap_after"])}</b><small>{"new " + money(a["primary"]) if a["primary"] else "no new shares"}'
                + (f' · sold {money(a["secondary"])}' if a["secondary"] else "") + (f' · private {money(a["pp"])}' if a["pp"] else "")
                + f'</small><small>new = {a["primary"] / a["cap_after"]:.1%} of cap</small></td>' if a.get("cap_after") else "<td>—</td>")
             + f'<td class="{"up" if d1 >= 0 else "dn"}">{P(d1)}<small>{D(a["day1"])}</small><small>${a["price"]:g} → ${a["close1"]:.2f}</small></td>'
@@ -479,29 +536,43 @@ def page(A):
             f'<small>best <span class="up">{P(a["hi"])}</span> worst <span class="dn">{P(a["lo"])}</span></small>'
             f'<small>below IPO on {a["below"]:.0%} of days</small></td></tr>')
     table = ('<div class="scroll"><table><thead><tr><th>Company<small>ticker · exchange</small></th>'
-             "<th>First confidential<br>draft (DRS)</th><th>Public<br>S-1</th><th>Price range(s)<small>date filed</small></th>"
+             "<th>Filing<small>first DRS → public S-1</small></th><th>Price range(s)<small>date filed</small></th>"
              "<th>IPO price<small>vs final range</small></th><th>Market cap at IPO price<small>before → after the IPO</small><small>new shares · sold by holders</small></th>"
              "<th>Day one<small>IPO price → close</small></th><th>First year<small>close vs IPO price</small></th></tr></thead><tbody>"
              + "".join(rows) + "</tbody></table></div>")
 
-    # lock-ups
-    lrows = []
+    # lock-ups: one row per company (first release, the final expiry, reaction around it); every release in the details below
+    lrows, ldetails = [], []
     for a in A:
-        for j, x in enumerate(a["locks"]):
-            who = esc(x.get("who"))
-            pct = f' ({x["share_pct"]:g}%)' if isinstance(x.get("share_pct"), (int, float)) else ""
-            react = (f'<td class="{"up" if x["r"] >= 0 else "dn"}">{P(x["r"], 1)}</td><td class="{"up" if x["x"] >= 0 else "dn"}">{P(x["x"], 1)}</td>'
-                     if "r" in x else '<td>—</td><td>—</td>')
-            lrows.append(f'<tr><th>{a["name"] if j == 0 else ""}</th><td class="l">{esc(x.get("label"))}<small>{who}{pct}</small>'
-                         + (f'<small>{esc(x["condition"])}</small>' if x.get("condition") else "") + f'</td><td>{lock_cell(x)}</td>{react}</tr>')
-    ltable = ('<div class="scroll"><table class="lk"><thead><tr><th>Company</th><th class="l">Release<small>whose shares; condition</small></th>'
-              "<th>Free to sell<small>days after first trade</small></th><th>Stock<small>−5 → +5 days</small></th><th>vs SPY<small>same days</small></th></tr></thead><tbody>"
+        L = a["locks"]
+        if not L:
+            continue
+        dated = [x for x in L if x["when"] is not None]
+        first = dated[0] if dated else None
+        ml = a["main_lock"]
+        final = ml[0] if ml else L[-1]
+        if ml and ml[2]:
+            free = f'by {D(ml[1])}<small>earlier if the earnings release comes first</small>'
+        else:
+            free = lock_cell(final)
+        react = (f'<td class="{"up" if final["r"] >= 0 else "dn"}">{P(final["r"], 1)}</td><td class="{"up" if final["x"] >= 0 else "dn"}">{P(final["x"], 1)}</td>'
+                 if "r" in final else "<td>—</td><td>—</td>")
+        lrows.append(f'<tr><th>{a["name"]}</th><td>{len(L)}</td>'
+                     f'<td>{lock_cell(first) if first else "—"}</td><td class="l">{esc(final.get("label"))}<small>{esc(final.get("who"))}</small></td>'
+                     f'<td>{free}</td>{react}</tr>')
+        items = []
+        for x in L:
+            pct = f' · {x["share_pct"]:g}%' if isinstance(x.get("share_pct"), (int, float)) else ""
+            rx = f' · stock {P(x["r"], 1)}, vs SPY {P(x["x"], 1)}' if "r" in x else ""
+            items.append(f'<li>{lock_cell(x).replace("<small>", " <small>(").replace("</small>", ")</small>")} — <b>{esc(x.get("label"))}</b>'
+                         f' <small>{esc(x.get("who"))}{pct}{rx}</small>'
+                         + (f'<br><small>{esc(x["condition"])}</small>' if x.get("condition") else "")
+                         + f'<br><small>“{esc(x.get("quote"))}”</small></li>')
+        ldetails.append(f'<details><summary><b>{a["name"]}</b>: {esc(a["lock_summary"])}</summary><ul>{"".join(items)}</ul>'
+                        + (f'<p class="note">Assumptions: {esc(a["lock_notes"])}</p>' if a["lock_notes"] else "") + "</details>")
+    ltable = ('<div class="scroll"><table class="lk"><thead><tr><th>Company</th><th>Releases</th><th>First release<small>day after first trade</small></th>'
+              '<th class="l">Main expiry<small>when most locked shares are free</small></th><th>Free to sell</th><th>Stock<small>−5 → +5 days</small></th><th>vs SPY<small>same days</small></th></tr></thead><tbody>'
               + "".join(lrows) + "</tbody></table></div>")
-    ldetails = []
-    for a in A:
-        qs = "".join(f'<li><b>{esc(x.get("label"))}</b>: “{esc(x.get("quote"))}”</li>' for x in a["locks"])
-        ldetails.append(f'<details><summary><b>{a["name"]}</b>: {esc(a["lock_summary"])}</summary><ul>{qs}</ul>'
-                        + (f'<p class="note">Note: {esc(a["lock_notes"])}</p>' if a["lock_notes"] else "") + "</details>")
 
     details = []
     for a in A:
@@ -526,11 +597,7 @@ def page(A):
     longest = max((a for a in A if a["conf_days"] is not None), key=lambda a: a["conf_days"])
     pre = [a for a in A if a["conf_days"] is None]
     ev = [x for a in A for x in a["locks"] if "x" in x]
-    main = []
-    for a in A:  # the release that frees the most: the last one, or the 180-day expiry
-        xs = [x for x in a["locks"] if "x" in x]
-        if xs:
-            main.append(xs[-1])
+    main = [a["main_lock"][0] for a in A if a["main_lock"] and "x" in a["main_lock"][0]]
     fmt_vs = lambda a: {"below": "below its range", "within": "within its range", "bottom of range": "at the bottom of its range",
                         "fixed price": "at its fixed price"}.get(a["vs"], a["vs"])
     bullets = [
@@ -551,12 +618,12 @@ def page(A):
             f"**Lock-ups: more stages than the classic 180 days.** {sum(len(a['locks']) > 1 for a in A)} of {len(A)} had more than one release "
             f"(early releases after an earnings report or a price test, or several tranches). Around the {len(ev)} releases with price data, "
             f"the stock lagged SPY in {neg} (median {P(float(np.median([x['x'] for x in ev])), 1)} from 5 trading days before to 5 after); "
-            f"around each company's last release, the median was {P(float(np.median([x['x'] for x in main])), 1)}.")
+            f"around each company's main expiry ({len(main)} companies), the median was {P(float(np.median([x['x'] for x in main])), 1)}, and the stock lagged SPY in {sum(x['x'] < 0 for x in main)} of them.")
     late = [a for a in A if not a["full"]]
     if late:
         bullets.append("**Still in year one:** " + "; ".join(
             f"{a['name']} ({a['n']} trading days, {P(a['ret'])} vs ${a['price']:g}" +
-            (", next lock-up release " + next((lock_cell(x).split('<small>')[0] for x in a['locks'] if x['when'] is None or x['when'] > a['end']), "—") if a["locks"] else "") + ")"
+            (", " + next_release(a) if a["locks"] else "") + ")"
             for a in late) + ".")
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     return f"""---
@@ -574,7 +641,8 @@ permalink: /ipos/
 .ip thead th {{ border-bottom: 1px solid rgba(128,128,128,.45); vertical-align: bottom; }}
 .ip tbody tr + tr td, .ip tbody tr + tr th {{ border-top: 1px solid rgba(128,128,128,.15); }}
 .ip tbody th, .ip thead th:first-child, .ip .l {{ text-align: left; }}
-.ip table.lk td.l {{ white-space: normal; min-width: 18em; max-width: 30em; }}
+.ip table.lk td.l {{ white-space: normal; min-width: 12em; max-width: 22em; }}
+.ip details li {{ margin-bottom: .45em; }}
 .ip small {{ display: block; font-size: .85em; opacity: .7; font-weight: 400; }}
 .ip .d {{ font-size: .85em; opacity: .7; }}
 .ip .up {{ color: #1a7a5e; }} .ip .dn {{ color: #c0392b; }}
@@ -617,7 +685,9 @@ early after an earnings report, early if the stock trades well above the IPO pri
 computed from the terms in the final prospectus (and, for earnings-linked releases, the date of the earnings 8-K).
 
 {ltable}
-<p class="note">Stock and vs SPY: return from the close 5 trading days before the release to the close 5 trading days after, and the same minus SPY's return.
+<p class="note">One row per company: how many separate releases its prospectus sets, the first one, and the main expiry (the latest release within about 200 days of the IPO, which frees the bulk of the locked shares;
+later items such as private-placement or founder lock-ups are in the list below), with the stock's return
+from the close 5 trading days before that day to the close 5 trading days after, and the same minus SPY's return. Every release, with its condition and the prospectus wording, is listed under the chart.
 Price tests (e.g. "closes at least 25% above the IPO price for 10 of 15 trading days") are checked against daily closes; where the filing leaves room for interpretation, the note under each company says what was assumed.
 Holders may also have been released early by the underwriters, which is not always disclosed.</p>
 
