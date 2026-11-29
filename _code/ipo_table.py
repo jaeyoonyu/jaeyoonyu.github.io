@@ -37,6 +37,7 @@ ROOT = Path(__file__).resolve().parent.parent
 IMG = ROOT / "assets" / "images" / "ipos"
 CACHE = Path(os.environ.get("IPO_CACHE", Path.home() / ".cache" / "ipo_table"))
 LOCKUPS = Path(__file__).resolve().parent / "ipo_lockups.json"
+SHARES = Path(__file__).resolve().parent / "ipo_shares.json"  # share counts read from each final prospectus's "The Offering"
 UA = {"User-Agent": os.environ.get("SEC_USER_AGENT", "Mozilla/5.0 (research script; contact: research@example.com)")}
 # ticker: (name, SEC CIK)
 IPOS = {
@@ -240,7 +241,7 @@ def reaction(a, day, k=5):
     return dict(r=r, m=m, x=r - m, path=path, spath=spath)
 
 
-def analyze(t, rows, earn, terms):
+def analyze(t, rows, earn, terms, sh=None):
     name, cik = IPOS[t]
     final = next(r for r in rows if r["form"].startswith("424B"))
     p = final["price"]
@@ -271,6 +272,12 @@ def analyze(t, rows, earn, terms):
         lo=float(c.min()) / p - 1, lo_d=c.idxmin(), below=float((c < p).mean()),
         first_below=(c[c < p].index[0] if (c < p).any() else None), n=len(c),
         lock_summary=terms.get("summary", ""), lock_notes=terms.get("notes", ""))
+    sh = sh or {}
+    if sh.get("shares_after"):
+        new = sh.get("primary_shares") or 0
+        pp = (sh.get("concurrent_private_placement_shares") or 0) if sh.get("private_placement_included_in_after") else 0
+        a.update(cap_after=p * sh["shares_after"], cap_before=p * (sh["shares_after"] - new - pp),
+                 primary=p * new, secondary=p * (sh.get("secondary_shares") or 0), pp=p * pp, shares_note=sh.get("notes", ""))
     a["locks"] = lockups(a, terms)
     return a
 
@@ -460,18 +467,21 @@ def page(A):
         vs = {"above": "up", "below": "dn"}.get(a["vs"], "")
         d1 = a["close1"] / a["price"] - 1
         rows.append(
-            f'<tr><th>{a["name"]}<small>{a["t"]} · {a["exch"]}' + (f' · {money(a["size"])}' if a["size"] else "") + "</small></th>"
+            f'<tr><th>{a["name"]}<small>{a["t"]} · {a["exch"]}</small></th>'
             f'<td>{D(a["drs"]) if a["drs"] else "—"}' + (f'<small>{a["n_drs"]} drafts</small>' if a["n_drs"] > 1 else "") + "</td>"
             f'<td>{D(a["pub"])}<small>' + (f'{a["conf_days"]} days later' if a["conf_days"] is not None else "") + "</small></td>"
             f'<td>{rg}</td><td><b>${a["price"]:g}</b><small class="{vs}">{a["vs"]}</small><small>{P(a["vs_first"])} vs 1st mid</small></td>'
-            f'<td class="{"up" if d1 >= 0 else "dn"}">{P(d1)}<small>{D(a["day1"])}</small><small>${a["price"]:g} → ${a["close1"]:.2f}</small></td>'
+            + (f'<td>{money(a["cap_before"])} → <b>{money(a["cap_after"])}</b><small>new {money(a["primary"])}'
+               + (f' · sold {money(a["secondary"])}' if a["secondary"] else "") + (f' · private {money(a["pp"])}' if a["pp"] else "")
+               + f'</small><small>new = {a["primary"] / a["cap_after"]:.1%} of cap</small></td>' if a.get("cap_after") else "<td>—</td>")
+            + f'<td class="{"up" if d1 >= 0 else "dn"}">{P(d1)}<small>{D(a["day1"])}</small><small>${a["price"]:g} → ${a["close1"]:.2f}</small></td>'
             f'<td class="{"up" if a["ret"] >= 0 else "dn"}">{P(a["ret"])}<small>{"1 yr" if a["full"] else str(a["n"]) + " days"}</small>'
-            f'<small>best <span class="up">{P(a["hi"])}</span> worst <span class="dn">{P(a["lo"])}</span></small></td>'
-            f'<td>{a["below"]:.0%}<small>{("from " + a["first_below"].strftime("%b %-d, %Y")) if a["first_below"] is not None else "never"}</small></td></tr>')
-    table = ('<div class="scroll"><table><thead><tr><th>Company<small>ticker · exchange · base deal</small></th>'
+            f'<small>best <span class="up">{P(a["hi"])}</span> worst <span class="dn">{P(a["lo"])}</span></small>'
+            f'<small>below IPO on {a["below"]:.0%} of days</small></td></tr>')
+    table = ('<div class="scroll"><table><thead><tr><th>Company<small>ticker · exchange</small></th>'
              "<th>First confidential<br>draft (DRS)</th><th>Public<br>S-1</th><th>Price range(s)<small>date filed</small></th>"
-             "<th>IPO price<small>vs final range</small></th><th>Day one<small>IPO price → close</small></th>"
-             "<th>First year<small>close vs IPO price</small></th><th>Days closed<br>below IPO</th></tr></thead><tbody>"
+             "<th>IPO price<small>vs final range</small></th><th>Market cap at IPO price<small>before → after the IPO</small><small>new shares · sold by holders</small></th>"
+             "<th>Day one<small>IPO price → close</small></th><th>First year<small>close vs IPO price</small></th></tr></thead><tbody>"
              + "".join(rows) + "</tbody></table></div>")
 
     # lock-ups
@@ -586,7 +596,8 @@ when each company first filed, how its price range moved, where it priced, when 
 {table}
 <p class="note">Dates are EDGAR filing dates. A DRS is a draft registration statement submitted confidentially; the SEC releases it publicly later, under its original date.
 Price ranges are from the cover of each S-1/A; "vs 1st mid" compares the IPO price with the midpoint of the first range. SpaceX gave a single expected price instead of a range.
-Base deal = IPO price × shares offered, before the underwriters' option. Prices are daily closes from Yahoo Finance (no stock splits in these first years);
+Market cap = IPO price × all classes of common stock outstanding before / right after the IPO (basic shares, from "The Offering" in the final prospectus; options and unvested RSUs not counted).
+New = shares the company sold (primary); sold = shares existing holders sold (secondary); both before the underwriters' option. Prices are daily closes from Yahoo Finance (no stock splits in these first years);
 "first year" = close 252 trading days after the first trading day, or the latest close.</p>
 
 ## From price range to first-day close
@@ -631,11 +642,12 @@ See also: [Market snapshot](/test/#market-snapshot) · [Stocks, Rates and Liquid
 
 def main():
     terms = json.loads(LOCKUPS.read_text()) if LOCKUPS.exists() else {}
+    shares = json.loads(SHARES.read_text()) if SHARES.exists() else {}
     A = []
     for t, (name, cik) in IPOS.items():
         print(t, name)
         rows, earn = filings(t, cik)
-        A.append(analyze(t, rows, earn, terms.get(t, {})))
+        A.append(analyze(t, rows, earn, terms.get(t, {}), shares.get(t)))
     A.sort(key=lambda a: a["day1"])
     IMG.mkdir(parents=True, exist_ok=True)
     fig_ranges(A, IMG / "ranges.png")
