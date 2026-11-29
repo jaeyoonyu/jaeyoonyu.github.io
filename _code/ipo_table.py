@@ -133,6 +133,9 @@ def analyze(t, rows):
 # ---------------------------------------------------------------- figures
 def fig_ranges(A, path):
     fig, ax = plt.subplots(figsize=(13, 6.4))
+    pts = [v / (sum(a["ranges"][0][1]) / 2) * 100 for a in A for v in (a["close1"], a["price"], *[x for _, r in a["ranges"] for x in r])]
+    xlim = (min(pts) - 6, max(pts) + 48)  # room for the labels on the right
+    min_len = (xlim[1] - xlim[0]) * .014  # shortest arrow drawn, so its head sits clearly past the diamond
     for k, a in enumerate(A):
         y = len(A) - 1 - k
         base = sum(a["ranges"][0][1]) / 2
@@ -143,13 +146,15 @@ def fig_ranges(A, path):
         x0, x1 = a["price"] / base * 100, a["close1"] / base * 100
         up = a["close1"] >= a["price"]
         col = "#1a7a5e" if up else "#c0392b"
-        # IPO price (diamond) -> first-day close (arrowhead)
-        ax.annotate("", xy=(x1, y), xytext=(x0, y), arrowprops=dict(arrowstyle="-|>,head_length=0.7,head_width=0.35", color=col, lw=2, shrinkA=4, shrinkB=0), zorder=4)
-        ax.scatter(x0, y, marker="D", s=70, color="#111", zorder=5, label="IPO price" if k == 0 else None)
-        ax.text(max(x1, x0, max(r[1] for _, r in a["ranges"]) / base * 100) + 4, y,
+        # IPO price (small diamond) -> first-day close (arrowhead). No shrink at either end, so even a 1% move
+        # starts exactly at the IPO price and points the right way; the arrow is drawn over the diamond.
+        ax.scatter(x0, y, marker="D", s=22, color="#111", zorder=4, label="IPO price" if k == 0 else None)
+        x1v = x1 if abs(x1 - x0) >= min_len else x0 + (min_len if up else -min_len)
+        ax.annotate("", xy=(x1v, y), xytext=(x0, y), zorder=5,
+                    arrowprops=dict(arrowstyle="-|>,head_length=0.55,head_width=0.28", color=col, lw=1.8, shrinkA=0, shrinkB=0))
+        ax.text(max(x1v, x0, max(r[1] for _, r in a["ranges"]) / base * 100) + 4, y,
                 f"${a['price']:g} → ${a['close1']:.2f}  ({(a['close1'] / a['price'] - 1):+.0%})", va="center", fontsize=9.5, color=col)
-    pts = [v / (sum(a["ranges"][0][1]) / 2) * 100 for a in A for v in (a["close1"], a["price"], *[x for _, r in a["ranges"] for x in r])]
-    ax.set_xlim(min(pts) - 6, max(pts) + 48)  # room for the labels on the right
+    ax.set_xlim(*xlim)
     ax.set_ylim(-.7, len(A) - .3)
     ax.set_yticks(range(len(A)))
     ax.set_yticklabels([f"{a['name']} ({a['day1']:%b %Y})" for a in A][::-1])
