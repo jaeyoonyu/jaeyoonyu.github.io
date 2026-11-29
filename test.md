@@ -11,6 +11,9 @@ title: "Test"
 <p><a href="/liquidity/" target="_blank" rel="noopener" style="display:inline-block;padding:.45em 1em;border-radius:8px;background:#1f9e74;color:#fff;font-weight:700;text-decoration:none">📊 Stocks, Rates and Liquidity ↗</a>
 <span style="font-size:.8em;opacity:.75">&nbsp;SPY and QQQ against interest rates and the Fed's liquidity since 2008, with M2, net liquidity, QT and the reverse repo explained.</span></p>
 
+<p><a href="/ipos/" target="_blank" rel="noopener" style="display:inline-block;padding:.45em 1em;border-radius:8px;background:#2a78d4;color:#fff;font-weight:700;text-decoration:none">🔔 Big IPOs: Filing to First Year ↗</a>
+<span style="font-size:.8em;opacity:.75">&nbsp;Ten large IPOs since 2010, from Facebook to Anthropic: confidential drafts, S-1, price ranges, IPO price, and the first year of trading.</span></p>
+
 Materials being tested before they move to a course page.
 
 ## 🏢 Real-Company Cases (ACC250)
