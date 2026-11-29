@@ -124,7 +124,7 @@ def analyze(t, rows):
         conf_days=(pd.Timestamp(pub["date"]) - pd.Timestamp(drs[0]["date"])).days if drs else None,
         ranges=uniq, vs=("above" if p > hi else "below" if p < lo else "top of range" if p == hi else "bottom of range" if p == lo else "within"),
         vs_first=p / first_mid - 1,
-        day1=d.index[0], open1=float(d["Open"].iloc[0]), close1=float(c.iloc[0]),
+        day1=d.index[0], close1=float(c.iloc[0]),
         full=full, end=c.index[-1], ret=float(c.iloc[-1]) / p - 1, hi=float(c.max()) / p - 1, hi_d=c.idxmax(),
         lo=float(c.min()) / p - 1, lo_d=c.idxmin(), below=float((c < p).mean()),
         first_below=(c[c < p].index[0] if (c < p).any() else None), n=len(c))
@@ -140,21 +140,29 @@ def fig_ranges(A, path):
             off = (j - (len(a["ranges"]) - 1) / 2) * .22
             ax.plot([lo / base * 100, hi / base * 100], [y + off] * 2, color="#9bb7d9" if j == 0 else "#2a78d4", lw=6,
                     solid_capstyle="butt", label=("First range" if j == 0 else "Revised range") if k == 0 or (j and not any(len(b["ranges"]) > 1 for b in A[:k])) else None)
-        ax.scatter(a["price"] / base * 100, y, marker="D", s=70, color="#111", zorder=5, label="IPO price" if k == 0 else None)
-        ax.scatter(a["open1"] / base * 100, y, marker="o", s=55, facecolor="white", edgecolor="#d6532c", lw=1.8, zorder=5, label="First trade (open)" if k == 0 else None)
-        ax.scatter(a["close1"] / base * 100, y, marker="o", s=55, color="#d6532c", zorder=5, label="First-day close" if k == 0 else None)
-        ax.text(max(a["close1"], a["open1"], a["price"], max(r[1] for _, r in a["ranges"])) / base * 100 + 4, y, f"{(a['close1'] / a['price'] - 1):+.0%} day one", va="center", fontsize=9.5, color="#d6532c")
+        x0, x1 = a["price"] / base * 100, a["close1"] / base * 100
+        up = a["close1"] >= a["price"]
+        col = "#1a7a5e" if up else "#c0392b"
+        # IPO price (diamond) -> first-day close (arrowhead)
+        ax.annotate("", xy=(x1, y), xytext=(x0, y), arrowprops=dict(arrowstyle="-|>,head_length=0.7,head_width=0.35", color=col, lw=2, shrinkA=4, shrinkB=0), zorder=4)
+        ax.scatter(x0, y, marker="D", s=70, color="#111", zorder=5, label="IPO price" if k == 0 else None)
+        ax.text(max(x1, x0, max(r[1] for _, r in a["ranges"]) / base * 100) + 4, y,
+                f"${a['price']:g} → ${a['close1']:.2f}  ({(a['close1'] / a['price'] - 1):+.0%})", va="center", fontsize=9.5, color=col)
+    pts = [v / (sum(a["ranges"][0][1]) / 2) * 100 for a in A for v in (a["close1"], a["price"], *[x for _, r in a["ranges"] for x in r])]
+    ax.set_xlim(min(pts) - 6, max(pts) + 48)  # room for the labels on the right
+    ax.set_ylim(-.7, len(A) - .3)
     ax.set_yticks(range(len(A)))
     ax.set_yticklabels([f"{a['name']} ({a['day1']:%b %Y})" for a in A][::-1])
     ax.axvline(100, color="#999", lw=.8, ls="--")
     ax.set_xlabel("Price, as % of the midpoint of the first price range")
     ax.xaxis.set_major_formatter(mt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
+    ax.plot([], [], color="#555", lw=2, marker=">", markevery=[1], label="IPO price → first-day close")
     h, lab = ax.get_legend_handles_labels()
     keep = {}
     for hh, ll in zip(h, lab):
         keep.setdefault(ll, hh)
-    ax.legend(keep.values(), keep.keys(), loc="lower right", frameon=True, framealpha=.95, fontsize=9.5)
-    ax.set_title("From price range to first-day close", loc="left", fontsize=14, fontweight="bold")
+    ax.legend(keep.values(), keep.keys(), loc="upper right", frameon=True, framealpha=.95, fontsize=9.5)
+    ax.set_title("From price range to IPO price to first-day close", loc="left", fontsize=14, fontweight="bold")
     fig.tight_layout()
     fig.savefig(path, dpi=110)
     plt.close(fig)
@@ -242,13 +250,13 @@ def page(A):
             f'<td>{D(a["drs"]) if a["drs"] else "—"}' + (f'<small>{a["n_drs"]} drafts</small>' if a["n_drs"] > 1 else "") + "</td>"
             f'<td>{D(a["pub"])}<small>{a["pub_form"]}' + (f' · {a["conf_days"]} days later' if a["conf_days"] is not None else "") + "</small></td>"
             f'<td>{rg}</td><td><b>${a["price"]:g}</b><small class="{vs}">{a["vs"]}</small><small>{P(a["vs_first"])} vs 1st mid</small></td>'
-            f'<td class="{"up" if d1 >= 0 else "dn"}">{P(d1)}<small>{D(a["day1"])}</small><small>${a["open1"]:.2f} → ${a["close1"]:.2f}</small></td>'
+            f'<td class="{"up" if d1 >= 0 else "dn"}">{P(d1)}<small>{D(a["day1"])}</small><small>${a["price"]:g} → ${a["close1"]:.2f}</small></td>'
             f'<td class="{"up" if a["ret"] >= 0 else "dn"}">{P(a["ret"])}<small>{"1 yr" if a["full"] else str(a["n"]) + " days"}</small>'
             f'<small>best <span class="up">{P(a["hi"])}</span> worst <span class="dn">{P(a["lo"])}</span></small></td>'
             f'<td>{a["below"]:.0%}<small>{("from " + a["first_below"].strftime("%b %-d, %Y")) if a["first_below"] is not None else "never"}</small></td></tr>')
     table = ('<div class="scroll"><table><thead><tr><th>Company<small>ticker · exchange · base deal</small></th>'
              "<th>First confidential<br>draft (DRS)</th><th>Public<br>S-1 / F-1</th><th>Price range(s)<small>date filed</small></th>"
-             "<th>IPO price<small>vs final range</small></th><th>Day one<small>open → close</small></th>"
+             "<th>IPO price<small>vs final range</small></th><th>Day one<small>IPO price → close</small></th>"
              "<th>First year<small>close vs IPO price</small></th><th>Days closed<br>below IPO</th></tr></thead><tbody>"
              + "".join(rows) + "</tbody></table></div>")
     details = []
@@ -284,7 +292,7 @@ def page(A):
         f"({', '.join(f'{a['name']} {P(a['ret'])}' for a in under)}) and {len(ever_below)} closed below the IPO price at some point.",
     ]
     if ant:
-        bullets.append(f"**Anthropic** is {ant['n']} trading days in: priced at ${ant['price']:g} (range {rng(ant['ranges'][-1][1], 'share')}), opened at ${ant['open1']:.2f}, "
+        bullets.append(f"**Anthropic** is {ant['n']} trading days in: priced at ${ant['price']:g} (range {rng(ant['ranges'][-1][1], 'share')}), "
                        f"closed day one at ${ant['close1']:.2f} ({P(ant['close1'] / ant['price'] - 1)}), and is {P(ant['ret'])} vs the IPO price as of {ant['end']:%b %-d}. "
                        f"At {money(ant['size'])} before the underwriters' option, it is by far the largest offering here.")
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -323,12 +331,12 @@ Ten of the largest U.S.-listed IPOs since 2010: when each company first filed (c
 {table}
 <p class="note">Dates are EDGAR filing dates. A DRS is a draft registration statement submitted confidentially; the SEC releases it publicly later, under its original date.
 Price ranges are from the cover of each S-1/A or F-1/A (initial ranges usually appear a week or two before pricing); "vs 1st mid" compares the IPO price with the midpoint of the first range.
-Base deal = IPO price × shares (or ADSs) offered, before the underwriters' option. Prices are daily closes from Yahoo Finance, adjusted for later splits; "after 1 year" = close 252 trading days after the first trade, or the latest close.
+Base deal = IPO price × shares (or ADSs) offered, before the underwriters' option. Prices are daily closes from Yahoo Finance, adjusted for later splits; "after 1 year" = close 252 trading days after the first trading day, or the latest close.
 Alibaba and Arm sold American depositary shares (ADSs).</p>
 
-## From price range to first trade
+## From price range to first-day close
 
-![Price ranges, IPO price and first-day prices](/assets/images/ipos/ranges.png)
+![Price ranges, IPO price and first-day close](/assets/images/ipos/ranges.png)
 
 ## The first year
 
