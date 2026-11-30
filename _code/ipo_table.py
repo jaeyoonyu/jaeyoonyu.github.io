@@ -1,8 +1,8 @@
 """Big U.S. IPOs since 2010, from the first confidential filing through the lock-ups and the first year of trading.
 Writes ipos.md (/ipos/, linked from the Test page) and its figures in assets/images/ipos/.
 
-Twenty domestic companies that registered on Form S-1 and priced a traditional IPO (no direct listings, no
-foreign F-1 filers). For each, from SEC EDGAR (fetched at run time):
+Fifty large or well-known domestic companies that registered on Form S-1 (or S-11) and priced a traditional IPO
+(no direct listings, SPACs or foreign F-1 filers). Chosen for size or name recognition, not a ranked list. For each, from SEC EDGAR (fetched at run time):
   - every registration filing: DRS / DRS/A (confidential drafts, made public later), S-1 and amendments, 424B4
   - the price range on the cover of each amendment, checked against the midpoint the same filing assumes in its
     body; the final price, base deal size, exchange and prospectus date from the 424B4
@@ -42,30 +42,66 @@ UA = {"User-Agent": os.environ.get("SEC_USER_AGENT", "Mozilla/5.0 (research scri
 # ticker: (name, SEC CIK)
 IPOS = {
     "GM": ("General Motors", 1467858),
+    "TSLA": ("Tesla", 1318605),
+    "KMI": ("Kinder Morgan", 1506307),
+    "HCA": ("HCA Healthcare", 860730),
+    "GRPN": ("Groupon", 1490281),
     "META": ("Facebook (now Meta)", 1326801),
+    "NOW": ("ServiceNow", 1373715),
+    "PANW": ("Palo Alto Networks", 1327567),
+    "WDAY": ("Workday", 1327811),
+    "ZTS": ("Zoetis", 1555280),
+    "HLT": ("Hilton", 1585689),
+    "ALLY": ("Ally Financial", 40729),
+    "SYF": ("Synchrony", 1601712),
+    "CFG": ("Citizens Financial", 759944),
+    "ETSY": ("Etsy", 1370637),
+    "XYZ": ("Square (now Block)", 1512673),
     "SNAP": ("Snap", 1564408),
+    "DBX": ("Dropbox", 1467623),
+    "DOCU": ("DocuSign", 1261333),
+    "MRNA": ("Moderna", 1682852),
     "LYFT": ("Lyft", 1759509),
     "PINS": ("Pinterest", 1506293),
     "ZM": ("Zoom", 1585521),
     "UBER": ("Uber", 1543151),
+    "BYND": ("Beyond Meat", 1655210),
+    "CRWD": ("CrowdStrike", 1535527),
+    "PTON": ("Peloton", 1639825),
+    "RKT": ("Rocket Companies", 1805284),
     "SNOW": ("Snowflake", 1640147),
+    "U": ("Unity", 1810806),
     "ABNB": ("Airbnb", 1559720),
     "DASH": ("DoorDash", 1792789),
+    "AFRM": ("Affirm", 1820953),
+    "BMBL": ("Bumble", 1830043),
     "CPNG": ("Coupang", 1834584),
     "HOOD": ("Robinhood", 1783879),
     "RIVN": ("Rivian", 1874178),
+    "CRBG": ("Corebridge Financial", 1889539),
     "CART": ("Instacart", 1579091),
+    "ALAB": ("Astera Labs", 1736297),
     "RDDT": ("Reddit", 1713445),
+    "RBRK": ("Rubrik", 1943896),
+    "LINE": ("Lineage", 1868159),
     "CRWV": ("CoreWeave", 1769628),
+    "CRCL": ("Circle", 1876042),
+    "CHYM": ("Chime", 1795586),
     "FIG": ("Figma", 1579878),
     "CBRS": ("Cerebras", 2021728),
     "SPCX": ("SpaceX", 1181412),
     "ANT": ("Anthropic", 2130357),
 }
 # Corrections where the EDGAR text of a cover page disagrees with the rest of the same filing
+_MID = "The range is not in the filing's EDGAR text (the cover shows blanks); the filing states the {m} midpoint, which matches the {r} range reported at the time."
 OVERRIDES = {("SNOW", "2020-09-14"): ((100.0, 110.0),
-             "The cover text in EDGAR still reads $75–$85, but the same amendment assumes a $105 midpoint and registers shares at up to $110: the range was raised to $100–$110.")}
-FORMS = {"DRS", "DRS/A", "S-1", "S-1/A", "424B4", "424B1"}  # GM (2010) filed its final prospectus as a 424B1
+             "The cover text in EDGAR still reads $75–$85, but the same amendment assumes a $105 midpoint and registers shares at up to $110: the range was raised to $100–$110."),
+             ("ALAB", "2024-03-08"): ((27.0, 30.0), _MID.format(m="$28.50", r="$27–$30")),
+             ("ALAB", "2024-03-18"): ((32.0, 34.0), _MID.format(m="$33.00", r="$32–$34")),
+             ("RKT", "2020-07-28"): ((20.0, 22.0), _MID.format(m="$21.00", r="$20–$22"))}
+# The first S-1 that belongs to the IPO, where an earlier S-1 was for something else (HCA's May 2009 S-1 registered debt)
+PUB_FROM = {"HCA": "2010-05-01"}
+FORMS = {"DRS", "DRS/A", "S-1", "S-1/A", "S-11", "S-11/A", "424B4", "424B1"}  # REITs (Lineage) register on S-11  # GM (2010) filed its final prospectus as a 424B1
 DAYS_1Y = 252  # trading days in a year
 N = r"(\d{1,4}(?:\.\d\d)?)"
 RANGE = re.compile(r"(?:offering price|price per share)[^.]{0,120}?between \$\s?" + N + r" and \$\s?" + N, re.I)
@@ -104,9 +140,9 @@ def submissions(cik):
 def filings(t, cik):
     j, blocks = submissions(cik)
     rows = [dict(form=b["form"][i], date=b["filingDate"][i], acc=b["accessionNumber"][i], doc=b["primaryDocument"][i])
-            for b in blocks for i in range(len(b["form"])) if b["form"][i] in FORMS]
+            for b in blocks for i in range(len(b["form"])) if b["form"][i] in FORMS and b["filingDate"][i] >= PUB_FROM.get(t, "2009-01-01")]
     rows.sort(key=lambda r: (r["date"], r["form"]))
-    pub = next(r for r in rows if r["form"] == "S-1")
+    pub = next(r for r in rows if r["form"] in ("S-1", "S-11"))
     # the IPO prospectus (not a later follow-on); GM filed two on the same day, one for preferred stock
     finals = [r for r in rows if r["form"].startswith("424B") and r["date"] > pub["date"]]
     finals = [r for r in finals if r["date"] == finals[0]["date"]]
@@ -122,7 +158,8 @@ def filings(t, cik):
             r["price"] = float(PRICE.search(x[:200000]).group(1))
             m = SIZE.search(x[:5000])
             r["units"] = int(m.group(1).replace(",", "")) if m else None
-            m = re.search(r"(New York Stock Exchange|NYSE|Nasdaq)", x[:20000], re.I)
+            m = (re.search(r"(New York Stock Exchange|NYSE|Nasdaq)[^.]{0,120}under the (?:ticker )?symbol", x, re.I)
+                 or re.search(r"(New York Stock Exchange|NYSE|Nasdaq)", x[:20000], re.I))
             r["exch"] = ("Nasdaq" if m.group(1).lower() == "nasdaq" else "NYSE") if m else ""
             continue
         m = RANGE.search(x[:300000])
@@ -260,12 +297,34 @@ def reaction(a, day, k=5):
     return dict(r=r, m=m, x=r - m, path=path, spath=spath)
 
 
+def unsplit(t, d):
+    """Yahoo prices are adjusted for later stock splits; turn them back into the prices that traded at the time
+    (so they compare with the IPO price). Price on day x = Yahoo price x product of the split ratios after x."""
+    try:
+        import yfinance as yf
+        sp = yf.Ticker(t).splits
+    except Exception:
+        return d, []
+    if sp is None or not len(sp):
+        return d, []
+    sp.index = sp.index.tz_localize(None).normalize()
+    f = pd.Series(1.0, index=d.index)
+    for day, ratio in sp.items():
+        f[f.index < day] *= float(ratio)
+    d = d.copy()
+    for col in ("Open", "High", "Low", "Close"):
+        if col in d:
+            d[col] = d[col] * f
+    return d, [(day, float(r)) for day, r in sp.items() if day > d.index[0]]
+
+
 def analyze(t, rows, earn, terms, sh=None):
     name, cik = IPOS[t]
     final = next(r for r in rows if r["form"].startswith("424B"))
     p = final["price"]
     d = fdr.DataReader(t, (pd.Timestamp(final["date"]) - pd.Timedelta(days=10)).strftime("%Y-%m-%d"))
     d = d[d.index >= pd.Timestamp(final["date"]) - pd.Timedelta(days=6)]
+    d, splits = unsplit(t, d)
     one = d.iloc[:DAYS_1Y + 1]
     c = one["Close"]
     uniq = []
@@ -273,7 +332,7 @@ def analyze(t, rows, earn, terms, sh=None):
         if not uniq or uniq[-1][1] != rg:
             uniq.append((dt, rg))
     drs = [r for r in rows if r["form"].startswith("DRS")]
-    pub = next(r for r in rows if r["form"] == "S-1")
+    pub = next(r for r in rows if r["form"] in ("S-1", "S-11"))
     lo, hi = uniq[-1][1]
     fixed = lo == hi
     cal = spy().index.union(d.index)
@@ -408,9 +467,9 @@ def fig_paths(A, path):
 
 
 def fig_each(A, path):
-    cols = 4
+    cols = 5 if len(A) > 24 else 4
     rows = int(np.ceil(len(A) / cols))
-    fig, axs = plt.subplots(rows, cols, figsize=(15, 2.7 * rows), squeeze=False)
+    fig, axs = plt.subplots(rows, cols, figsize=(3.3 * cols, 2.5 * rows), squeeze=False)
     for k, a in enumerate(A):
         ax = axs[k // cols][k % cols]
         c = a["px"]["Close"]
@@ -622,6 +681,9 @@ def page(A):
             f"(early releases after an earnings report or a price test, or several tranches). Around the {len(ev)} releases with price data, "
             f"the stock lagged SPY in {neg} (median {P(float(np.median([x['x'] for x in ev])), 1)} from 5 trading days before to 5 after); "
             f"around each company's main expiry ({len(main)} companies), the median was {P(float(np.median([x['x'] for x in main])), 1)}, and the stock lagged SPY in {sum(x['x'] < 0 for x in main)} of them.")
+    lock_line = (f"{sum(len(a['locks']) > 1 for a in A)} of {len(A)} set more than one release; around each company's main expiry "
+                 f"({len(main)} with prices on both sides) the stock's median return was {P(float(np.median([x['x'] for x in main])), 1)} vs SPY "
+                 f"from 5 trading days before to 5 after, and it lagged SPY in {sum(x['x'] < 0 for x in main)} of them.") if main else ""
     late = [a for a in A if not a["full"]]
     if late:
         bullets.append("**Still in year one:** " + "; ".join(
@@ -651,11 +713,14 @@ permalink: /ipos/
 .ip .up {{ color: #1a7a5e; }} .ip .dn {{ color: #c0392b; }}
 .ip .scroll {{ overflow-x: auto; }}
 .ip img {{ max-width: 100%; border: 1px solid rgba(128,128,128,.25); border-radius: 4px; }}
-.ip details {{ margin: .3em 0; font-size: .9em; }} .ip details ul {{ margin: .3em 0 .6em; }} .ip details small {{ display: inline; }}
+.ip details {{ margin: .3em 0; font-size: .9em; }}
+.ip details.big {{ font-size: 1em; border: 1px solid rgba(128,128,128,.3); border-radius: 6px; padding: .5em .9em; margin: .6em 0 1.2em; }}
+.ip details.big > summary {{ cursor: pointer; font-weight: 600; }} .ip details ul {{ margin: .3em 0 .6em; }} .ip details small {{ display: inline; }}
 .ip .note {{ font-size: .78em; opacity: .75; }}
 </style>
 
-Twenty of the largest U.S. IPOs since 2010 by U.S. companies (registered on Form S-1, priced through underwriters; no direct listings or foreign F-1 filers):
+{len(A)} large or well-known U.S. IPOs since 2010 by U.S. companies (registered on Form S-1, or S-11 for a REIT; priced through underwriters; no direct listings, SPACs or foreign F-1 filers),
+chosen for deal size or name recognition rather than as a ranked list:
 when each company first filed, how its price range moved, where it priced, when insiders could start selling, and what the stock did in its first year.
 
 ## Key findings
@@ -668,7 +733,7 @@ when each company first filed, how its price range moved, where it priced, when 
 <p class="note">Dates are EDGAR filing dates. A DRS is a draft registration statement submitted confidentially; the SEC releases it publicly later, under its original date.
 Price ranges are from the cover of each S-1/A; "vs 1st mid" compares the IPO price with the midpoint of the first range. SpaceX gave a single expected price instead of a range.
 Market cap = IPO price × all classes of common stock outstanding before / right after the IPO (basic shares, from "The Offering" in the final prospectus; options and unvested RSUs not counted).
-New = shares the company sold (primary); sold = shares existing holders sold (secondary); both before the underwriters' option. Prices are daily closes from Yahoo Finance (no stock splits in these first years);
+New = shares the company sold (primary); sold = shares existing holders sold (secondary); both before the underwriters' option. Prices are daily closes from Yahoo Finance, turned back into the prices that traded at the time where a stock later split (e.g. Tesla, Palo Alto Networks, Hilton);
 "first year" = close 252 trading days after the first trading day, or the latest close.</p>
 
 ## From price range to first-day close
@@ -683,29 +748,35 @@ New = shares the company sold (primary); sold = shares existing holders sold (se
 
 ## Lock-up expirations
 
-Before an IPO, insiders and existing investors agree not to sell for a period, typically 180 days. Many recent deals release shares in stages instead:
+{lock_line}
+
+<details class="big"><summary>Show the lock-up table, the chart and every release</summary>
+
+<p>Before an IPO, insiders and existing investors agree not to sell for a period, typically 180 days. Many recent deals release shares in stages instead:
 early after an earnings report, early if the stock trades well above the IPO price, or in tranches. Each release below is the first trading day the shares can be sold,
-computed from the terms in the final prospectus (and, for earnings-linked releases, the date of the earnings 8-K).
+computed from the terms in the final prospectus (and, for earnings-linked releases, the date of the earnings 8-K).</p>
 
 {ltable}
 <p class="note">One row per company: how many separate releases its prospectus sets, the first one, and the main expiry (the latest release within about 200 days of the IPO, which frees the bulk of the locked shares;
 later items such as private-placement or founder lock-ups are in the list below), with the stock's return
-from the close 5 trading days before that day to the close 5 trading days after, and the same minus SPY's return. Every release, with its condition and the prospectus wording, is listed under the chart.
+from the close 5 trading days before that day to the close 5 trading days after, and the same minus SPY's return.
 Price tests (e.g. "closes at least 25% above the IPO price for 10 of 15 trading days") are checked against daily closes; where the filing leaves room for interpretation, the note under each company says what was assumed.
 Holders may also have been released early by the underwriters, which is not always disclosed.</p>
 
-![Returns around lock-up releases](/assets/images/ipos/lockups.png)
+<img src="/assets/images/ipos/lockups.png" alt="Returns around lock-up releases">
 
-### The lock-up terms, quoted from each final prospectus
+<h3>The lock-up terms, quoted from each final prospectus</h3>
 
 {chr(10).join(ldetails)}
+
+</details>
 
 ## Every filing, with links to EDGAR
 
 {chr(10).join(details)}
 
 <p class="note">Sources: SEC EDGAR (registration statements, final prospectuses, earnings 8-Ks); Yahoo Finance (prices). Data as of {max(a['end'] for a in A):%B %-d, %Y}.
-A look back at twenty deals, not investment advice.</p>
+A look back at {len(A)} deals, not investment advice.</p>
 
 See also: [Market snapshot](/test/#market-snapshot) · [Stocks, Rates and Liquidity](/liquidity/)
 
