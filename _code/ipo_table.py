@@ -300,11 +300,15 @@ def reaction(a, day, k=5):
 def unsplit(t, d):
     """Yahoo prices are adjusted for later stock splits; turn them back into the prices that traded at the time
     (so they compare with the IPO price). Price on day x = Yahoo price x product of the split ratios after x."""
-    try:
-        import yfinance as yf
-        sp = yf.Ticker(t).splits
-    except Exception:
-        return d, []
+    import yfinance as yf
+    for attempt in range(4):  # Yahoo sometimes rate-limits; a silent failure would leave split stocks wrong
+        try:
+            sp = yf.Ticker(t).splits
+            break
+        except Exception as err:
+            if attempt == 3:
+                raise RuntimeError(f"could not read stock splits for {t}: {err}")
+            time.sleep(5 * (attempt + 1))
     if sp is None or not len(sp):
         return d, []
     sp.index = sp.index.tz_localize(None).normalize()
@@ -324,6 +328,8 @@ def analyze(t, rows, earn, terms, sh=None):
     p = final["price"]
     d = fdr.DataReader(t, (pd.Timestamp(final["date"]) - pd.Timedelta(days=10)).strftime("%Y-%m-%d"))
     d = d[d.index >= pd.Timestamp(final["date"]) - pd.Timedelta(days=6)]
+    if "Volume" in d and (d["Volume"] > 0).any():  # drop stale pre-listing rows (Yahoo shows a flat price with no volume, e.g. Ally)
+        d = d[d.index >= d.index[(d["Volume"] > 0).values.argmax()]]
     d, splits = unsplit(t, d)
     one = d.iloc[:DAYS_1Y + 1]
     c = one["Close"]
@@ -617,10 +623,10 @@ def page(A):
             free = f'by {D(ml[1])}<small>earlier if the earnings release comes first</small>'
         else:
             free = lock_cell(final)
-        react = (f'<td class="{"up" if final["r"] >= 0 else "dn"}">{P(final["r"], 1)}</td><td class="{"up" if final["x"] >= 0 else "dn"}">{P(final["x"], 1)}</td>'
-                 if "r" in final else "<td>—</td><td>—</td>")
+        react = (f'<td class="{"up" if final["x"] >= 0 else "dn"}">{P(final["x"], 1)}<small>stock {P(final["r"], 1)}</small></td>'
+                 if "r" in final else "<td>—</td>")
         lrows.append(f'<tr><th>{a["name"]}</th><td>{len(L)}</td>'
-                     f'<td>{lock_cell(first) if first else "—"}</td><td class="l">{esc(final.get("label"))}<small>{esc(final.get("who"))}</small></td>'
+                     f'<td>{lock_cell(first) if first else "—"}</td><td class="l">{esc(final.get("label"))}</td>'
                      f'<td>{free}</td>{react}</tr>')
         items = []
         for x in L:
@@ -633,7 +639,7 @@ def page(A):
         ldetails.append(f'<details><summary><b>{a["name"]}</b>: {esc(a["lock_summary"])}</summary><ul>{"".join(items)}</ul>'
                         + (f'<p class="note">Assumptions: {esc(a["lock_notes"])}</p>' if a["lock_notes"] else "") + "</details>")
     ltable = ('<div class="scroll"><table class="lk"><thead><tr><th>Company</th><th>Releases</th><th>First release<small>day after first trade</small></th>'
-              '<th class="l">Main expiry<small>when most locked shares are free</small></th><th>Free to sell</th><th>Stock<small>−5 → +5 days</small></th><th>vs SPY<small>same days</small></th></tr></thead><tbody>'
+              '<th class="l">Main expiry<small>when most locked shares are free</small></th><th>Free to sell</th><th>vs SPY<small>−5 → +5 days</small></th></tr></thead><tbody>'
               + "".join(lrows) + "</tbody></table></div>")
 
     details = []
@@ -660,19 +666,22 @@ def page(A):
     pre = [a for a in A if a["conf_days"] is None]
     ev = [x for a in A for x in a["locks"] if "x" in x]
     main = [a["main_lock"][0] for a in A if a["main_lock"] and "x" in a["main_lock"][0]]
-    fmt_vs = lambda a: {"below": "below its range", "within": "within its range", "bottom of range": "at the bottom of its range",
-                        "fixed price": "at its fixed price"}.get(a["vs"], a["vs"])
+    fmt_vs = lambda a: {"below": "below the range", "within": "within the range", "bottom of range": "at the bottom",
+                        "fixed price": "a fixed price"}.get(a["vs"], a["vs"])
     bullets = [
         f"**Confidential first.** {len(conf)} of {len(A)} filed confidential drafts (DRS) before the public S-1, a median of {int(np.median(conf))} days earlier "
-        f"({longest['name']}'s drafts ran for {longest['conf_days']} days). {' and '.join(a['name'] for a in pre)} filed publicly from the start, "
-        f"before the JOBS Act opened confidential filing to most IPO companies in April 2012.",
+        f"({longest['name']}'s drafts ran for {longest['conf_days']} days). The {len(pre)} that filed in public from the start "
+        f"({', '.join(a['name'] for a in pre)}) all date from 2010–2014: confidential filing began with the JOBS Act in April 2012 "
+        f"and, until July 2017, was open only to emerging growth companies (under $1 billion of revenue).",
         f"**Demand moved the price up.** {len(above)} of {len(A)} priced above their final range and {len(top)} at its top; "
-        f"{len([a for a in A if len(a['ranges']) > 1])} raised the range before pricing. "
-        + "; ".join(f"{a['name']} priced {fmt_vs(a)}" for a in rest) + ".",
+        f"{len([a for a in A if len(a['ranges']) > 1])} raised the range before pricing. The rest — "
+        + "; ".join(f"{lab}: {', '.join(a['name'] for a in rest if fmt_vs(a) == lab)}"
+                    for lab in dict.fromkeys(fmt_vs(a) for a in rest)) + ".",
         f"**Day one is not the verdict.** First-day moves ran from {P(pops[0]['close1'] / pops[0]['price'] - 1)} ({pops[0]['name']}) to "
         f"{P(pops[-1]['close1'] / pops[-1]['price'] - 1)} ({pops[-1]['name']}); the median was {P(float(np.median([a['close1'] / a['price'] - 1 for a in A])))}.",
         f"**The first year split them.** Of the {len(done)} with a full year of trading, {len(under)} ended it below the IPO price "
-        f"({', '.join(a['name'] + ' ' + P(a['ret']) for a in under)}); the median ended at {P(float(np.median([a['ret'] for a in done])))}.",
+        f"(worst: {', '.join(a['name'] + ' ' + P(a['ret']) for a in under[:5])}); the median ended at {P(float(np.median([a['ret'] for a in done])))}, "
+        f"and the best were {', '.join(a['name'] + ' ' + P(a['ret']) for a in sorted(done, key=lambda a: -a['ret'])[:3])}.",
     ]
     if ev:
         neg = sum(x["x"] < 0 for x in ev)
@@ -706,7 +715,8 @@ permalink: /ipos/
 .ip thead th {{ border-bottom: 1px solid rgba(128,128,128,.45); vertical-align: bottom; }}
 .ip tbody tr + tr td, .ip tbody tr + tr th {{ border-top: 1px solid rgba(128,128,128,.15); }}
 .ip tbody th, .ip thead th:first-child, .ip .l {{ text-align: left; }}
-.ip table.lk td.l {{ white-space: normal; min-width: 12em; max-width: 22em; }}
+.ip table.lk td.l {{ white-space: normal; min-width: 10em; max-width: 13em; }}
+.ip table.lk {{ font-size: .7em; }}
 .ip details li {{ margin-bottom: .45em; }}
 .ip small {{ display: block; font-size: .85em; opacity: .7; font-weight: 400; }}
 .ip .d {{ font-size: .85em; opacity: .7; }}
@@ -714,8 +724,8 @@ permalink: /ipos/
 .ip .scroll {{ overflow-x: auto; }}
 .ip img {{ max-width: 100%; border: 1px solid rgba(128,128,128,.25); border-radius: 4px; }}
 .ip details {{ margin: .3em 0; font-size: .9em; }}
-.ip details.big {{ font-size: 1em; border: 1px solid rgba(128,128,128,.3); border-radius: 6px; padding: .5em .9em; margin: .6em 0 1.2em; }}
-.ip details.big > summary {{ cursor: pointer; font-weight: 600; }} .ip details ul {{ margin: .3em 0 .6em; }} .ip details small {{ display: inline; }}
+.ip details.big {{ font-size: 1em; border: 1px solid rgba(128,128,128,.3); border-radius: 6px; padding: .5em .5em; margin: .6em 0 1.2em; }}
+.ip details.big > summary {{ cursor: pointer; font-weight: 600; }} .ip details ul {{ margin: .3em 0 .6em; }} .ip details li small {{ display: inline; }}
 .ip .note {{ font-size: .78em; opacity: .75; }}
 </style>
 
