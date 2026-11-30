@@ -2029,5 +2029,1107 @@
    }
   ],
   "notes": "Prospectus dated November 18, 2026; financials through September 30, 2026, so FY2026 annual results are the 1st earnings release after the IPO, Q1 2027 the 2nd, Q2 2027 the 3rd and Q3 2027 the 4th (no post-IPO earnings 8-Ks yet). Releases set a number of CALENDAR days after an earnings release date (e.g., 13/27/41/55/69 days after the FY26 Earnings Release Date). These use the earnings rule with offset_trading_days=null plus an extra field offset_calendar_days. If a day is not a trading day, the release moves to 6:00 AM ET on the next trading day; the 180th/365th-day expiries use the close of the last trading day before the day if it is not a trading day. Percentages for the stockholder groups are of lock-up securities held seven days before the prospectus date; for employees and founders, as of the last day of the prior month. The excerpt truncates clause d. of the 180-day stockholder schedule, but the remaining text gives 9.5% at 13, 27, 41, 55 and 69 days after the FY26 release. Cumulative: the 180-day stockholders get about 86% early, the >0.5% holders about 90.9%. The text also says that 'in certain circumstances' a release of lock-up securities triggers a pro rata release for certain other holders (an MFN clause, not modeled). The shares-eligible table rows between the FY26 release and the 83rd day after the Q2 release are cut off in the excerpt."
+ },
+ "TSLA": {
+  "summary": "All pre-IPO holders (directors, officers, selling stockholders, other stockholders), directed-share-program employees and Toyota's concurrent private-placement shares are locked up for 180 days after the prospectus date, with no staged or early releases.",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "all locked holders (directors, officers, selling stockholders, other pre-IPO holders, DSP employees, Toyota private-placement shares)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Subject to extension for up to an additional 34 days per 'Underwriters' section (terms not in excerpt); underwriters may waive.",
+    "quote": "We, the selling stockholders, all of our directors and officers and the other holders of shares of common stock and holders of securities exercisable for or convertible into our common stock outstanding immediately prior to this offering have agreed that, without the prior written consent of each of Goldman, Sachs & Co., Morgan Stanley & Co. Incorporated, J.P. Morgan Securities Inc., and us, we and they will not, during the period ending 180 days after the date of this prospectus: … This agreement is subject to certain exceptions, and is also subject to extension for up to an additional 34 days, as set forth in the section entitled “Underwriters.”"
+   }
+  ],
+  "notes": "Single 180-day lock-up. Toyota's private placement is 'subject to a lock-up of 180 days' and DSP employees have a 180-day period 'beginning on the date of this prospectus'; treated as the same schedule. The 34-day extension mechanics are not in the excerpt (presumably the standard earnings/material-news extension)."
+ },
+ "KMI": {
+  "summary": "The company's executive officers, directors and selling stockholders are locked up for 180 days after the prospectus date (subject to an earnings/material-news extension); separately, Richard Kinder and Park Shaper cannot convert and sell a portion of their Class A shares before May 31, 2013 under the shareholders agreement.",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "executive officers, directors and selling stockholders (incl. Sponsor Investors)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Extended to the end of the 18-day period beginning on an earnings release/material news if it falls in the last 17 days of the lock-up, or if earnings are announced for the 15-day period beginning on the last day of the lock-up, unless the representatives waive.",
+    "quote": "We, our executive officers and directors and the selling stockholders have agreed not to sell or transfer any common stock or securities convertible into, exchangeable for, exercisable for, or repayable with common stock, for 180 days after the date of this prospectus without first obtaining the written consent of the representatives of the underwriters."
+   },
+   {
+    "label": "Shareholders agreement restriction ends (Kinder/Shaper restricted portion)",
+    "who": "Richard D. Kinder (CEO) and Park Shaper (president) - restricted portion of Class A shares",
+    "share_pct": null,
+    "rule": {
+     "type": "date",
+     "date": "2013-05-31"
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Only 'a portion' of their Class A shares is restricted; the size of the portion is not stated in the excerpt. Separately, no Class A holder may transfer common stock during the fair market value calculation period prior to May 31, 2015.",
+    "quote": "Prior to May 31, 2013, our chief executive officer, Richard D. Kinder, and our president, Park Shaper, will be restricted from voluntarily converting a portion of their Class A shares into our common stock and selling the resulting shares of common stock or giving the resulting shares to a charitable organization."
+   }
+  ],
+  "notes": "'for 180 days after the date of this prospectus' treated as a period (free the day after day 180). The Kinder/Shaper portion size is not given in the excerpt (refers to 'Certain Relationships and Related Party Transactions'); share_pct left null. The pre-May 31, 2015 FMV-calculation-period transfer blackout for Class A holders is a temporary window, not a release, so not modeled."
+ },
+ "HCA": {
+  "summary": "The company's executive officers, directors, selling stockholders and the Investors are locked up through 180 days after the prospectus date (with an earnings/material-news extension); management stockholders are also bound by a Management Stockholder's Agreement restricting transfers through the five years beginning November 17, 2006 (with volume limits for three more years), though restrictions are waived at the IPO for a piggyback-equivalent number of shares for employees who could not participate in the offering.",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "executive officers, directors, selling stockholders and the Investors",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Automatically extended to the end of the 18-day period beginning on an earnings release/material news if it occurs in the last 17 days, or if earnings/material news are announced for the 16-day period beginning on the last day of the 180-day period; two representatives may consent to early sales.",
+    "quote": "In connection with this offering, we, our executive officers and directors, the selling stockholders and the Investors have agreed with the underwriters, subject to certain exceptions, not to sell, dispose of or hedge any of our common stock or securities convertible into or exchangeable for shares of common stock, during the period ending 180 days after the date of this prospectus, except with the prior written consent of two of the representatives of the underwriters."
+   },
+   {
+    "label": "Waiver at IPO for non-participating employees (piggyback-equivalent shares)",
+    "who": "employees subject to the Management Stockholder's Agreement who were not permitted to participate in the offering",
+    "share_pct": null,
+    "rule": {
+     "type": "days",
+     "days": 0,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Only the number of shares equal to what they could have required to be registered had they been granted piggyback rights; amount not stated.",
+    "quote": "In connection with this offering, we have agreed to waive such transfer restrictions for all employees subject to the Management Stockholder’s Agreement that were not permitted to participate in this offering with respect to the number of shares of our common stock equal to the number of shares of common stock such employees could have required us to register in this offering had we elected to grant them “piggyback rights.”"
+   },
+   {
+    "label": "Management Stockholder's Agreement 5-year restriction ends",
+    "who": "management stockholders",
+    "share_pct": null,
+    "rule": {
+     "type": "date",
+     "date": "2011-11-17"
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "After the five-year period the amount a management stockholder may transfer remains limited for an additional three years (limit not stated); transfers pursuant to an effective registration statement are excepted.",
+    "quote": "All of our management stockholders are subject to a management stockholder’s agreement that restricts, subject to certain exceptions, including pursuant to an effective registration statement, transfers of stock for a period of five years beginning November 17, 2006, and limits the amount of stock that can be transferred by a management stockholder for an additional three years after that five year period ends."
+   }
+  ],
+  "notes": "Five years beginning Nov 17, 2006 assumed to end Nov 16, 2011, so free from 2011-11-17 (partial; volume limits continue to ~Nov 2014). Executive officers who are management stockholders face both restrictions (later one binds). Waiver release assumed effective at the IPO (days 0); share amount unknown. Hercules Holding LLC agreement restrictions on the Investors are referenced but not described."
+ },
+ "GRPN": {
+  "summary": "Officers, directors, employees and stockholders holding substantially all pre-IPO shares, options and RSUs are locked up for 180 days after the prospectus date (or such earlier date(s) as the company and Morgan Stanley agree), extendable by up to 34 days for earnings/material news; FINRA Rule 5110(g) holders face a parallel 180-day lock-up.",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "all locked holders (officers, directors, employees and stockholders; FINRA 5110(g) holders)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Extended to the end of the 18-day period beginning on an earnings release/material news if it occurs in the last 17 days, or if earnings are announced for the 16-day period beginning on the last day of the 180-day period (up to an additional 34 days); may end at an earlier date agreed between the company and Morgan Stanley.",
+    "quote": "In connection with this offering, officers, directors, employees and stockholders, who together hold substantially all of our outstanding stock, stock options and restricted stock units have agreed, subject to limited exceptions, not to directly or indirectly sell or dispose of any shares of our common stock or any securities convertible into or exchangeable or exercisable for shares of our common stock for a period of 180 days after the date of this prospectus (or such earlier date or dates as agreed between us and Morgan Stanley & Co. LLC), and in specific circumstances, up to an additional 34 days, without the prior written consent of Morgan Stanley & Co. LLC on behalf of the underwriters, or are otherwise subject to substantially similar contractual restrictions with us."
+   }
+  ],
+  "notes": "'Such earlier date or dates as agreed' leaves room for unspecified early releases; none are specified, so not modeled. FINRA 5110(g) lock-up runs 180 days from effectiveness/commencement of sales, treated as the same schedule."
+ },
+ "NOW": {
+  "summary": "Officers, directors and holders of substantially all capital stock are locked up for 180 days after the prospectus date (shares eligible beginning day 181, subject to earnings/material-news extension), and 2,450,980 shares held by certain stockholders under a separate lock-up become eligible on February 21, 2013.",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "officers, directors and holders of substantially all capital stock",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Extended to the end of the 18-day period beginning on an earnings release/material news if it occurs in the last 17 days, or if earnings are announced for the 16-day period beginning on the last day of the 180-day period.",
+    "quote": "beginning 181 days after the date of this prospectus, subject to extension as described in “Underwriting,” 106,188,790 shares will become eligible for sale in the public market"
+   },
+   {
+    "label": "Separate lock-up expiry (certain stockholders)",
+    "who": "certain stockholders under a separate lock-up agreement (2,450,980 shares)",
+    "share_pct": 100,
+    "rule": {
+     "type": "date",
+     "date": "2013-02-21"
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "",
+    "quote": "beginning February 21, 2013, 2,450,980 shares will become eligible for sale in the public market, all of which will be freely tradable under Rule 144."
+   }
+  ],
+  "notes": "180-day lock-up with eligibility 'beginning 181 days after the date of this prospectus' -> days 180, on_day false. The February 21, 2013 group is described only as 'certain stockholders'; identity not given."
+ },
+ "PANW": {
+  "summary": "The company, selling stockholders, all directors and officers and holders of substantially all pre-IPO shares are locked up for 180 days after the prospectus date, subject to an earnings/material-news extension of up to 34 days; there are no staged or price-based early releases.",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "all locked holders (selling stockholders, directors, officers, holders of substantially all pre-IPO stock)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Subject to extension (18-day period from an earnings release/material news) if an earnings release or material news occurs in the last 17 days of the restricted period or earnings are announced for the 16 days after it, unless waived. (up to an additional 34 days).",
+    "quote": "We, the selling stockholders, all of our directors and officers, and the holders of substantially all of our common stock, or securities exercisable for or convertible into our common stock outstanding immediately prior to this offering have agreed that, without the prior written consent of Morgan Stanley & Co. LLC and Goldman, Sachs & Co. on behalf of the underwriters, we and they will not, during the period ending 180 days after the date of this prospectus:"
+   }
+  ],
+  "notes": "Only the standard 180-day lock-up; underwriters may release early at their discretion. Extension mechanics (last 17 days / 18-day period) not modeled in the rule."
+ },
+ "WDAY": {
+  "summary": "Substantially all pre-IPO holders (and directors' directed-share purchases) are bound by a 180-day underwriter lock-up and a market stand-off running until 181 days after the prospectus date, so shares become eligible for sale beginning on day 181, subject to an earnings/material-news extension.",
+  "releases": [
+   {
+    "label": "181-day expiry (180-day lock-up / 181-day market stand-off)",
+    "who": "all locked holders (officers, directors, substantially all stockholders and optionholders, incl. directors' directed-share purchases)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 181,
+     "on_day": true
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Subject to extension (18-day period from an earnings release/material news) if an earnings release or material news occurs in the last 17 days of the restricted period or earnings are announced for the 16 days after it, unless waived. Extension does not apply if FINRA amends/repeals NASD Rule 2711(f)(4) for emerging growth companies.",
+    "quote": "Beginning 181 days after the date of this prospectus, subject to extension as described in “Underwriting” below, 137,540,031 additional shares and shares purchased by our directors in this offering will become eligible for sale in the public market"
+   }
+  ],
+  "notes": "Underwriter lock-up is 'during the 180-day period following the date of this prospectus' while the market stand-off 'extends until 181 days after'; both imply shares free on day 181, coded as days 181 on_day true (equivalent to 180 days on_day false)."
+ },
+ "ZTS": {
+  "summary": "Pfizer (the sole pre-IPO holder), directors and executive officers (and directed-share purchasers) are locked up for 180 days after the prospectus date, subject to an earnings/material-news extension; no early releases.",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "Pfizer, directors and executive officers (also directed share program purchasers)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Subject to extension (18-day period from an earnings release/material news) if an earnings release or material news occurs in the last 17 days of the restricted period or earnings are announced for the 16 days after it, unless waived.",
+    "quote": "We, our officers and directors and Pfizer have agreed with the underwriters that, without the prior written consent of J.P. Morgan Securities LLC, Merrill Lynch, Pierce, Fenner & Smith Incorporated and Morgan Stanley & Co. LLC, we and they will not, subject to certain exceptions and extensions, during the period ending 180 days after the date of this prospectus, offer, pledge, sell"
+   }
+  ],
+  "notes": "Pfizer holds all 413,900,000 Class B shares; any later Pfizer exchange/split-off is not a lock-up release and not modeled."
+ },
+ "HLT": {
+  "summary": "Officers, directors, Blackstone and other existing owners are under a 180-day underwriter lock-up, but shares that Hilton Global Holdings LLC distributes to its members (incl. Blackstone) are further restricted: none for 6 months after receipt, one third transferable after 6 months, a second third after 12 months, and the rest after 18 months.",
+  "releases": [
+   {
+    "label": "180-day lock-up expiry",
+    "who": "officers, directors, Blackstone and certain other existing owners (783,578,178 shares); shares received from Hilton Global Holdings LLC stay subject to the staged transfer restrictions below",
+    "share_pct": null,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Subject to extension (18-day period from an earnings release/material news) if an earnings release or material news occurs in the last 17 days of the restricted period or earnings are announced for the 16 days after it, unless waived.",
+    "quote": "Our officers, directors, Blackstone and certain other existing owners, including the selling stockholder that collectively will own 783,578,178 shares following this offering, have agreed … without, in each case, the prior written consent of Deutsche Bank Securities Inc. and Goldman, Sachs & Co. for a period of 180 days after the date of this prospectus."
+   },
+   {
+    "label": "HGH distributed shares: first third after 6 months",
+    "who": "members of Hilton Global Holdings LLC, incl. Blackstone (~847,127,623 shares received)",
+    "share_pct": 33.33,
+    "rule": {
+     "type": "days",
+     "days": 182,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Measured from date of receipt (distribution immediately prior to the offering), assumed ≈ prospectus date; 6 months approximated as 182 days. For lock-up parties, also requires the 180-day underwriter lock-up to have expired.",
+    "quote": "Members of Hilton Global Holdings LLC who receive shares of our common stock from Hilton Global Holdings LLC, including Blackstone, will be prohibited from transferring such shares for six months beginning on the date of receipt of such shares. One third of the shares they receive may be transferred between 6 and 12 months following the date of receipt"
+   },
+   {
+    "label": "HGH distributed shares: second third after 12 months",
+    "who": "members of Hilton Global Holdings LLC, incl. Blackstone",
+    "share_pct": 33.33,
+    "rule": {
+     "type": "days",
+     "days": 365,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Measured from date of receipt, assumed ≈ prospectus date; text says 'between 13 and 18 months', interpreted as free after 12 months (~365 days).",
+    "quote": "an additional one third of the shares they receive (approximately 282,375,874 additional shares, or approximately 276,493,843 shares if the underwriters exercise their option to purchase additional shares in full) may be transferred between 13 and 18 months after the date of receipt."
+   },
+   {
+    "label": "HGH distributed shares: final third after 18 months",
+    "who": "members of Hilton Global Holdings LLC, incl. Blackstone",
+    "share_pct": 33.34,
+    "rule": {
+     "type": "days",
+     "days": 547,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Measured from date of receipt, assumed ≈ prospectus date; 18 months approximated as 547 days.",
+    "quote": "The transfer restrictions applicable to such holders will lapse after 18 months after the date of receipt."
+   }
+  ],
+  "notes": "Date of receipt of HGH-distributed shares is not stated; assumed to equal the prospectus date (distribution 'immediately prior to this offering'). Month-based periods converted to approximate days (6m=182, 12m=365, 18m=547). Ambiguous gap between '6 and 12 months' and '13 and 18 months' read as second third free after month 12. 752,492,744 of the HGH-distributed shares (Blackstone) are under both restrictions; in aggregate 860,566,964 shares are subject to the lock-up and/or transfer restrictions. Affiliates of MS/GS also bound 180 days under FINRA Rule 5110(g)."
+ },
+ "ALLY": {
+  "summary": "Directors, board observers and executive officers are locked up for 180 days; the selling stockholder is locked up for 120 days but may make dribble-out sales (10b5-1 plans or at-the-market offerings) after 60 days; FIM is locked up for 120 days only on 40% of its shares (16,606,518), its other shares being unrestricted, with a dribble-out exception 60 days after Treasury fully exits; all subject to earnings/material-news extensions.",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "directors, board observers and executive officers",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Subject to extension (18-day period from an earnings release/material news) if an earnings release or material news occurs in the last 17 days of the restricted period or earnings are announced for the 16 days after it, unless waived.",
+    "quote": "We and our executive officers, directors and board observers have agreed that, subject to limited exceptions, for a period of 180 days from the date of this prospectus, we and they will not, without the prior written consent of Citigroup Global Markets Inc."
+   },
+   {
+    "label": "Selling stockholder: dribble-out sales permitted after 60 days",
+    "who": "selling stockholder",
+    "share_pct": null,
+    "rule": {
+     "type": "days",
+     "days": 60,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Only dribble-out sales in market transactions via Rule 10b5-1 sales plans or at-the-market offerings; amount not stated.",
+    "quote": "The Selling Stockholder Lock-Up is subject to certain exceptions, including, but not limited to, after 60 days after the date of this prospectus, an exception to permit the sale, transfer or disposal of common stock or any securities convertible into or exercisable or exchangeable for common stock pursuant to dribble out sales in market transactions, either pursuant to Rule 10b5-1 sales plans or in at-the-market offerings."
+   },
+   {
+    "label": "Selling stockholder: 120-day expiry",
+    "who": "selling stockholder",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 120,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Subject to extension (18-day period from an earnings release/material news) if an earnings release or material news occurs in the last 17 days of the restricted period or earnings are announced for the 16 days after it, unless waived.",
+    "quote": "In addition, the selling stockholder has agreed not to (the “Selling Stockholder Lock-Up”), for a period of 120 days after the date of this prospectus without the prior written consent of Citigroup Global Markets Inc."
+   },
+   {
+    "label": "FIM: shares other than FIM Lock Up Shares not restricted",
+    "who": "FIM and its affiliates (60% of holdings not covered)",
+    "share_pct": 60,
+    "rule": {
+     "type": "days",
+     "days": 0,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Only 40% of FIM's shares are locked; the remaining 60% are free from the first trading day (subject to securities law restrictions).",
+    "quote": "For the avoidance of doubt, the prior provisions shall not apply to any common stock (other than FIM Lock Up Shares) directly or indirectly beneficially owned by FIM or its affiliates."
+   },
+   {
+    "label": "FIM: dribble-out sales 60 days after Treasury exits",
+    "who": "FIM and its affiliates (FIM Lock Up Shares)",
+    "share_pct": null,
+    "rule": null,
+    "combine": null,
+    "alternatives": [],
+    "condition": "Event-based: 60 calendar days after Treasury no longer holds any ownership interest in Ally; dribble-out sales only (10b5-1 plans or at-the-market offerings).",
+    "quote": "The FIM Lock-Up is subject to certain exceptions, including, but not limited to, upon Treasury no longer holding any ownership interest in us, then, 60 days after such date, FIM or its affiliates may sell, transfer or dispose of FIM Lock Up Shares or any securities convertible into or exercisable or exchangeable for common stock pursuant to dribble-out sales in market transactions, either pursuant to Rule 10b5-1 sales plans or in at-the-market offerings."
+   },
+   {
+    "label": "FIM: 120-day expiry on FIM Lock Up Shares",
+    "who": "FIM and its affiliates (FIM Lock Up Shares = 40%, 16,606,518 shares)",
+    "share_pct": 40,
+    "rule": {
+     "type": "days",
+     "days": 120,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Subject to extension (18-day period from an earnings release/material news) if an earnings release or material news occurs in the last 17 days of the restricted period or earnings are announced for the 16 days after it, unless waived.",
+    "quote": "In addition, FIM and its affiliates have agreed not to (the “FIM Lock-Up”), with respect to a number of shares of common stock equal to 40% of shares of common stock (“FIM Lock Up Shares”), directly or indirectly beneficially owned by FIM and its affiliates on the date of this prospectus (which for the avoidance of doubt, on the date of this prospectus, is equal to 16,606,518 shares of common stock), for a period of 120 days after the date of this prospectus"
+   }
+  ],
+  "notes": "The excerpt does not name the selling stockholder explicitly (Treasury is referenced in the FIM exception); assumed selling stockholder = Treasury but not relied on. Dribble-out exceptions have no stated share amount, so share_pct null. FIM share_pct is % of FIM's holdings, not of all shares. Other pre-IPO holders not party to lock-ups are not addressed in the excerpt."
+ },
+ "SYF": {
+  "summary": "Directors, executive officers and GECFI (GE's holding entity) are locked up for 180 days after the prospectus date, with no staged or early release (subject only to the standard earnings/material-news extension).",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "directors, executive officers and GECFI (including directed-share-program shares bought by directors/officers)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "",
+    "quote": "We, our executive officers and directors and GECFI have agreed with the underwriters pursuant to lock-up agreements that, subject to limited exceptions described in “Underwriters,” for a period of 180 days after the date of this prospectus, we and they will not, without the prior written consent of the representatives of the underwriters, on behalf of the underwriters, offer, pledge, sell …"
+   }
+  ],
+  "notes": "Single 180-day lock-up; 'for a period of 180 days after' read as free the day after day 180. The 180-day period is subject to the old-style earnings/material-news extension (if an earnings release or material news occurs in the last 17 days, or earnings are announced to come within the 16 days beginning on the last day, the lock-up runs until the end of the 18-day period beginning on that release/event); not modeled as a release. Underwriters may waive at any time. GE/GECFI will hold ~84.9% and plans to exit via a Split-off (exchange offer), which is outside the lock-up schedule."
+ },
+ "CFG": {
+  "summary": "Directors, officers and the selling stockholders (RBS entities, holding all 419,998,324 non-offered shares) are locked up for 180 days after the prospectus date, with no staged or early release (subject only to the standard earnings/material-news extension).",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "all locked holders (directors, officers and the RBS selling stockholders)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "",
+    "quote": "All of our directors, officers and the holders of substantially all of our common stock have agreed, subject to certain customary exceptions, not to offer, pledge, sell … for a period of 180 days after the date of this prospectus, without the prior written consent of Morgan Stanley & Co. LLC, Goldman, Sachs & Co. and J.P. Morgan Securities LLC."
+   }
+  ],
+  "notes": "'for a period of 180 days after' read as free the day after day 180 (the share table says 'After 180 days from the date of this prospectus'). The 180-day period is subject to the old-style earnings/material-news extension (if an earnings release or material news occurs in the last 17 days, or earnings are announced to come within the 16 days beginning on the last day, the lock-up runs until the end of the 18-day period beginning on that release/event); not modeled as a release. Underwriters may waive at any time. Exceptions include transfers required under the EC State Aid decision and pledges, not modeled."
+ },
+ "ETSY": {
+  "summary": "Officers, directors and substantially all holders are locked up for at least 180 days, with about 50.3M shares freed beginning day 181, a further ~23.7M beginning day 271 and the last ~23.7M beginning day 361 after the prospectus date.",
+  "releases": [
+   {
+    "label": "180-day expiry (first tranche)",
+    "who": "all locked holders (shares not subject to the extended 270/360-day lock-up)",
+    "share_pct": 51.5,
+    "rule": {
+     "type": "days",
+     "days": 181,
+     "on_day": true
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "",
+    "quote": "beginning 181 days after the date of this prospectus, up to an aggregate of 50,263,564 additional shares will become eligible for sale in the public market, of which 15,080,461 shares will be held by affiliates"
+   },
+   {
+    "label": "270-day expiry (second tranche)",
+    "who": "holders whose agreements extend for a portion of their shares to 270/360 days (not named; likely affiliates)",
+    "share_pct": 24.25,
+    "rule": {
+     "type": "days",
+     "days": 271,
+     "on_day": true
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "",
+    "quote": "beginning 271 days after the date of this prospectus, up to an aggregate of 23,682,809 additional shares will become eligible for sale in the public market, of which 15,080,462 shares will be held by affiliates"
+   },
+   {
+    "label": "360-day expiry (final tranche)",
+    "who": "holders whose agreements extend for a portion of their shares to 270/360 days (not named; likely affiliates)",
+    "share_pct": 24.25,
+    "rule": {
+     "type": "days",
+     "days": 361,
+     "on_day": true
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "",
+    "quote": "beginning 361 days after the date of this prospectus, up to an aggregate of 23,682,809 additional shares will become eligible for sale in the public market, of which 15,080,462 shares will be held by affiliates"
+   }
+  ],
+  "notes": "Share percentages are of the 97,629,182 locked shares listed (50,263,564 + 23,682,809 + 23,682,809), excluding option/warrant shares (8,964,807 + 105,586 also eligible at 180 days). The text does not name which holders have the 270/360-day portions. Used the 'beginning 181/271/361 days' wording (on_day true), equivalent to 180/270/360-day periods. The Underwriting section's lock-up text was not in the excerpt; no earnings-based or price-based early release appears."
+ },
+ "XYZ": {
+  "summary": "Officers, directors and holders of substantially all capital stock, options and warrants are locked up through 180 days after the prospectus date, with everything freed beginning day 181 and no staged or early release.",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "all locked holders (officers, directors, holders of substantially all capital stock, options and warrants)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "",
+    "quote": "Our officers, directors, and the holders of substantially all of our capital stock, options, and warrants, have agreed with the underwriters, subject to certain exceptions, not to dispose of or hedge any of their common stock or securities 183 Table of Contents convertible into or exchangeable for shares of common stock during the period from the date of this prospectus continuing through the date 180 days after the date of this prospectus, except with the prior consent of Goldman, Sachs & Co."
+   }
+  ],
+  "notes": "'continuing through the date 180 days after' read as free the day after day 180 (consistent with 'beginning 181 days after'). The company MAY extend certain market standoff agreements covering 35,271,872 shares to 270 days; this is discretionary, so it is not modeled as a release (if exercised, those shares would be freed after day 270). Directed-share-program (LOYAL3) shares are not locked up."
+ },
+ "DBX": {
+  "summary": "Officers, directors and substantially all holders are locked up for 180 days after the prospectus date, but if the lock-up would end in or within five trading days before a blackout period (and at least 120 days have passed and Q1 earnings are out), it instead ends ten trading days before that blackout begins.",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "all locked holders (executive officers, directors, holders of capital stock, incl. Salesforce Ventures private placement shares)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Unless the blackout-based early termination below applies. Shown at the stated day count: an earlier end tied to the company's blackout periods depends on dates the prospectus does not give.",
+    "quote": "Our executive officers, directors, and certain other holders of our capital stock and securities convertible into or exchangeable for our capital stock have agreed that, subject to certain exceptions, for a period of 180 days after the date of this prospectus, or lock-up period, we and they will not, without the prior written consent of Goldman Sachs & Co. LLC and J.P. Morgan Securities LLC, dispose of or hedge any shares"
+   }
+  ],
+  "notes": "The early-termination release's actual date is ten trading days before the start of a company blackout period, which the prospectus does not date; the 120-day and first-earnings rules are only gating conditions (nth=1 = results for the quarter in which the IPO occurred; quarter_end left null since the prospectus excerpt does not state the IPO quarter). Market standoff agreements with the company also run 180 days. Co-founder RSA price-target vesting is unrelated to the lock-up."
+ },
+ "DOCU": {
+  "summary": "All directors, officers, selling stockholders and substantially all holders are locked up for 180 days after the prospectus date, with shares becoming eligible beginning day 181; no staged or early releases.",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "all locked holders (directors, officers, selling stockholders, substantially all holders; incl. market standoff holders)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "",
+    "quote": "we and they will not, during the period ending 180 days after the date of this prospectus … approximately 130,409,033 additional shares of our common stock will be eligible for sale upon expiration of lock-up agreements and market standoff provisions described below, beginning 181 days after the date of this prospectus"
+   }
+  ],
+  "notes": "Standard 180-day lock-up; text says shares eligible beginning 181 days after the prospectus date, consistent with on_day false. Underwriter discretionary release and CEO RSU/PSU settlement mechanics ignored."
+ },
+ "MRNA": {
+  "summary": "The company, all directors and officers and all holders of capital stock are locked up for at least 180 days after the prospectus date, with no staged or early releases.",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "all locked holders (directors, officers, all holders of capital stock)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "",
+    "quote": "we and they will not, during the period ending at least 180 days, or the restricted period, after the date of this prospectus"
+   }
+  ],
+  "notes": "Text says 'at least 180 days' / 'not less than 180 days'; assumed exactly 180. AstraZeneca has separate lock-up obligations under a participation agreement whose terms are not stated in the excerpt; assumed covered by the general lock-up."
+ },
+ "BYND": {
+  "summary": "Directors, executive officers and substantially all stockholders are locked up through the date 180 days after the prospectus date, with shares eligible beginning day 181 and no staged or early releases.",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "all locked holders (directors, executive officers, substantially all stockholders; incl. directed shares bought by officers/directors)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "",
+    "quote": "During the period beginning from the date hereof and continuing to and including the date 180 days after the date of the final prospectus (the “Lock-Up Period”) … beginning 181 days after the date of this prospectus, 48,683,044 additional shares of common stock"
+   }
+  ],
+  "notes": "Some prospectus language mentions possible 'extensions' of the 180-day period, but no extension mechanics are described in the excerpt; assumed none. Some directed-share-program shares are not locked (offering shares, ignored)."
+ },
+ "CRWD": {
+  "summary": "Directors, officers and substantially all holders are locked up for 180 days after the prospectus date, unless, after the first post-IPO earnings release, the 180-day end falls in or just before a blackout period, in which case the lock-up ends ten trading days before the blackout (no earlier than day 120).",
+  "releases": [
+   {
+    "label": "Conditional early release before blackout period",
+    "who": "all locked holders (directors, officers, securityholders)",
+    "share_pct": 100,
+    "rule": null,
+    "combine": null,
+    "alternatives": [],
+    "condition": "Only if (i) the company has publicly released earnings for the quarter in which the IPO occurred and (ii) the 180-day period is scheduled to end during, or within five trading days before, a blackout period; then the lock-up ends ten trading days before the blackout starts, but never before 120 days after the prospectus date (if ten trading days before the blackout is earlier than day 120, it ends on day 120 only if day 120 is at least five trading days before the blackout; otherwise no early release). Company announces at least five trading days in advance and may cancel by notice at least fifteen trading days before.",
+    "quote": "However, if (i) we have publicly released our earnings results for the quarterly period during which this offering occurred, and (ii) the 180-day lock-up period is scheduled to end during a broadly applicable period during which trading in our securities would not be permitted under our insider trading policy, or a blackout period, or within the five trading days prior to a blackout period, then the lock-up period applicable to our directors, officers, and securityholders will instead end ten trading days prior to the commencement of the blackout period; provided that in no event will the lock-up period end prior to 120 days after the date of this prospectus."
+   },
+   {
+    "label": "180-day expiry",
+    "who": "all locked holders (directors, officers, substantially all securityholders)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "",
+    "quote": "we and they will not, during the period ending 180 days after the date of this prospectus"
+   }
+  ],
+  "notes": "The early release date depends on the company's blackout calendar (ten trading days before the blackout start), which the prospectus does not state, so its rule is null; it requires the first earnings release (2019-07-18) and cannot be before day 120. Pledged shares of Kurtz/Kurtz Trust/Podbere (approx. 1.3 million pledged by Podbere) may be sold by the lender only after day 120 on loan default; treated as a contingent exception, not a release."
+ },
+ "PTON": {
+  "summary": "Directors, executive officers, substantially all holders and TCV (private placement) are locked up through 180 days after the prospectus date, unless, after at least 120 days and the first post-IPO earnings release, the 180-day end falls in or within five trading days before a blackout period, in which case the lock-up ends ten trading days before the blackout.",
+  "releases": [
+   {
+    "label": "Conditional early release before blackout period",
+    "who": "all locked holders (directors, executive officers, substantially all holders, TCV private placement shares)",
+    "share_pct": 100,
+    "rule": null,
+    "combine": null,
+    "alternatives": [],
+    "condition": "Only if at least 120 days have elapsed since the prospectus date, the company has released earnings for the IPO quarter, and the 180-day period would end during or within five trading days before a blackout period; then the lock-up ends ten trading days before the blackout starts. Company announces at least two trading days in advance.",
+    "quote": "provided that if (1) at least 120 days have elapsed since the date of this prospectus, (2) we have publicly released our earnings results for the quarterly period during which this offering occurred, and (3) such lock-up period is scheduled to end during or within five trading days prior to a blackout period, such lock-up period will end ten trading days prior to the commencement of such blackout period."
+   },
+   {
+    "label": "180-day expiry",
+    "who": "all locked holders (directors, executive officers, substantially all holders, TCV private placement shares)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "",
+    "quote": "not to dispose of or hedge any of our or their common stock or securities convertible into or exchangeable for shares of common stock during the period from the date of this prospectus continuing through the date 180 days after the date of this prospectus … beginning 181 days after the date of this prospectus, 239,390,508 additional shares"
+   }
+  ],
+  "notes": "Early release date depends on the blackout calendar, not stated, so its rule is null; it requires the first earnings release (2019-11-05) and day >= 120. TCV's private-placement shares follow the same 180-day lock-up with the same early termination."
+ },
+ "RKT": {
+  "summary": "All officers, directors and substantially all existing equityholders (including RHI) are locked up through 180 days after the prospectus date, with no staged or early releases.",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "all locked holders (officers, directors, RHI and substantially all existing equityholders)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "",
+    "quote": "The Company and its officers, directors, and holders of substantially all of the Company's common stock have agreed with the underwriters, subject to certain exceptions, not to dispose of or hedge any of their common stock or securities convertible into or exchangeable for shares of common stock (including Holdings Units) during the period from the date of this prospectus continuing through the date 180 days after the date of this prospectus, except with the prior written consent of the representatives."
+   }
+  ],
+  "notes": "Single 180-day lock-up; 'continuing through the date 180 days after' read as free the day after day 180. Directed share program purchasers of more than $1,000,000 have a separate 25-day lock-up on DSP shares bought in the IPO (not pre-IPO holdings), so it is not listed as a release. Text mentions an 'extension provision' for DSP lock-ups but does not describe it."
+ },
+ "U": {
+  "summary": "Employees (non-officer/director) may sell up to 15% of their shares from the first trading day through Sept 30, 2020; employees, directors and officers may sell up to 15% of vested-option shares from the 2nd trading day after Q3 2020 earnings through Dec 15, 2020; everything else is released at the earlier of the 2nd trading day after Q4 2020 earnings or the 181st day after the prospectus.",
+  "releases": [
+   {
+    "label": "Early release 1: 15% of employee shares from first trading day",
+    "who": "employees and former employees (excluding current executive officers and directors)",
+    "share_pct": 15,
+    "rule": {
+     "type": "days",
+     "days": 0
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Window ends September 30, 2020; 5,924,867 shares (including 2,087,228 shares issuable upon exercise of vested options).",
+    "quote": "up to 15% of the shares (including shares issuable upon exercise of vested options) held by employees and former employees (but excluding current executive officers and directors) may be sold beginning at the commencement of trading on the first trading day on which our common stock is traded on the NYSE through September 30, 2020, which we refer to as the first release period"
+   },
+   {
+    "label": "Early release 2: 15% of vested-option shares after Q3 2020 earnings",
+    "who": "employees, former employees, directors and officers (shares issuable upon exercise of vested options only)",
+    "share_pct": 15,
+    "rule": {
+     "type": "earnings",
+     "nth": 1,
+     "quarter_end": "2020-09-30",
+     "offset_trading_days": 2,
+     "earliest_days": null
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Window ends December 15, 2020; 3,149,105 shares, all issuable upon exercise of vested options; cannot exceed second-period amount even if first-period allowance unused.",
+    "quote": "up to 15% of the shares issuable upon exercise of vested options held by employees, former employees, directors and officers may be sold beginning at the opening of trading on the second trading day after we announce earnings for the quarter ending September 30, 2020 through December 15, 2020, which we refer to as the second release period."
+   },
+   {
+    "label": "Final expiry: earlier of 2nd trading day after Q4 2020 earnings or 181st day",
+    "who": "all locked holders (remaining shares)",
+    "share_pct": 100,
+    "rule": null,
+    "combine": "earliest",
+    "alternatives": [
+     {
+      "type": "earnings",
+      "nth": 2,
+      "quarter_end": "2020-12-31",
+      "offset_trading_days": 2,
+      "earliest_days": null
+     },
+     {
+      "type": "days",
+      "days": 181,
+      "on_day": true
+     }
+    ],
+    "condition": "",
+    "quote": "beginning on the earlier of (i) the opening of trading on the second trading day immediately following our release of earnings for the quarter ending December 31, 2020 and (ii) the 181st day after the date of this prospectus, the remainder of the shares of our common stock will be eligible for sale in the public market from time to time thereafter."
+   }
+  ],
+  "notes": "Release 1 is treated as day 0 (first trading day). Option/RSU market stand-off provisions also run 180 days. nth for earnings assumes Q3 2020 earnings is the first post-IPO release (2020-11-12) and Q4 2020 the second (2021-02-04)."
+ },
+ "AFRM": {
+  "summary": "Lock-up runs until earnings for the quarter ending March 31, 2021 (employees free on the 2nd trading day after, others on the 10th), with early releases of 35% for employees (35+ days and one full trading day after Q4 2020 earnings) and 10% for directors/officers/other holders (45+ days, one trading day after Q4 2020 earnings, and stock ≥33% above the IPO price for 10 of 15 trading days).",
+  "releases": [
+   {
+    "label": "Early release: 35% of employee shares after Q4 2020 earnings and 35 days",
+    "who": "employee holders (current/former employees, consultants, contractors; excluding directors, officers, >1% holders and IRA parties)",
+    "share_pct": 35,
+    "rule": null,
+    "combine": "latest",
+    "alternatives": [
+     {
+      "type": "days",
+      "days": 35,
+      "on_day": true
+     },
+     {
+      "type": "earnings",
+      "nth": 1,
+      "quarter_end": "2020-12-31",
+      "offset_trading_days": 2,
+      "earliest_days": 35
+     }
+    ],
+    "condition": "Requires at least one full trading day to have elapsed after Q4 2020 earnings release; Company may elect that no early release occurs. Approx. 13.0 million shares; prospectus illustratively assumes February 16, 2021.",
+    "quote": "35% of such employee holder’s aggregate number of outstanding shares of Class A common stock and Class B common stock and shares underlying vested equity awards, or held by trusts for the benefit of such holder or of an immediate family member or affiliate of such holder, and calculated as of the date of release, will be automatically released on the occurrence of (1) at least 35 days after the date of this prospectus and (2) at least one full trading day has elapsed after the Company has released"
+   },
+   {
+    "label": "Early release: 10% of non-employee shares after Q4 2020 earnings, 45 days and price test",
+    "who": "non-employee holders (directors, officers, >1% stockholders and other non-employee stockholders)",
+    "share_pct": 10,
+    "rule": null,
+    "combine": "latest",
+    "alternatives": [
+     {
+      "type": "days",
+      "days": 45,
+      "on_day": true
+     },
+     {
+      "type": "earnings",
+      "nth": 1,
+      "quarter_end": "2020-12-31",
+      "offset_trading_days": 2,
+      "earliest_days": 45
+     },
+     {
+      "type": "price",
+      "pct_above_ipo": 33,
+      "days_required": 10,
+      "window": 15,
+      "start_after": "15-trading-day window ending on or after the Early Expiration Threshold Date (window may begin before it)",
+      "offset_trading_days": 0
+     }
+    ],
+    "condition": "Closing price at least 33% above $49 IPO price for 10 of any 15 consecutive trading days ending on or after the Early Expiration Threshold Date; if the release date falls in a quarterly black-out period, release moves to the third trading day after the black-out ends; Company may elect that no early release occurs. Approx. 16.0 million shares; prospectus illustratively assumes March 3, 2021.",
+    "quote": "45 days after the date of this prospectus, provided that at least one trading day has elapsed since the Company has released its earnings for the fiscal quarter ended December 31, 2020 (subject to satisfaction of the price-based release condition … provided that the last reported closing price of our Class A common stock is at least 33% greater than the initial public offering price of our Class A common stock for 10 out of any 15 consecutive trading days ending on or after the Early Expiration Threshold Date"
+   },
+   {
+    "label": "Employee remainder: 2nd trading day after Q1 2021 earnings",
+    "who": "employee holders (remaining shares)",
+    "share_pct": 100,
+    "rule": {
+     "type": "earnings",
+     "nth": 2,
+     "quarter_end": "2021-03-31",
+     "offset_trading_days": 2,
+     "earliest_days": null
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Approx. 23.5 million shares.",
+    "quote": "Second trading day following the Company’s release of earnings for the fiscal quarter ended March 31, 2021. ​ ​ Remaining shares held by our employee holders (approximately 23.5 million) are released."
+   },
+   {
+    "label": "Non-employee remainder: 10th trading day after Q1 2021 earnings",
+    "who": "non-employee holders (remaining shares)",
+    "share_pct": 100,
+    "rule": {
+     "type": "earnings",
+     "nth": 2,
+     "quarter_end": "2021-03-31",
+     "offset_trading_days": 10,
+     "earliest_days": null
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Approx. 141.3 million shares.",
+    "quote": "Tenth trading days following the Company’s release of earnings for the fiscal quarter ended March 31, 2021. ​ ​ Remaining shares held by our non-employee holders (approximately 141.3 million) are released."
+   }
+  ],
+  "notes": "'At least one (full) trading day has elapsed after' the Q4 2020 earnings release interpreted as free on the 2nd trading day after the release (offset 2). Final expiries use the shares-eligible table (2nd and 10th trading day), consistent with 'after one trading day following' / 'after nine trading days following' in the lock-up text; the 'period of up to the tenth trading day' wording could be read as through day 10 (free day 11). The non-employee price-test bullet's opening words are cut off in the excerpt, so the 45-day/earnings terms come from the table. The quote for the 10% release joins the table text and the lock-up bullet. IRA parties get pro rata releases if director/officer/>1% holder lock-ups are waived. RSU tax-sale shares (~1.1m + 0.8m) excluded as routine sell-to-cover."
+ },
+ "BMBL": {
+  "summary": "Officers, directors, the Sponsor and substantially all pre-IPO owners are locked up through 180 days after the prospectus date, with no staged or early releases.",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "all locked holders (officers, directors, Sponsor and substantially all Common Unit holders)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "",
+    "quote": "The Company and its officers, directors, and holders of substantially all of our outstanding Common Units immediately prior to this offering have agreed with the underwriters, subject to certain exceptions, not to dispose of or hedge any share of Class A common stock or securities convertible into or exchangeable for shares of Class A common stock during the period from the date of this prospectus continuing through the date 180 days after the date of this prospectus, except with the prior written consent of Goldman Sachs & Co. LLC and Citigroup Global Markets Inc."
+   }
+  ],
+  "notes": "Single 180-day lock-up; 'continuing through the date 180 days after' read as free the day after day 180. Directors/officers buying through the directed share program face a 180-day lock-up on those shares, same timing."
+ },
+ "CRBG": {
+  "summary": "AIG (selling stockholder), directors, executive officers and Blackstone are locked up for 180 days after the prospectus date; Blackstone is additionally limited by its stockholders' agreement to selling 25%, 67% and 75% of its initial investment after the first, second and third anniversaries of closing, and all after the fifth.",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "AIG (selling stockholder), directors, executive officers, existing stockholders incl. Blackstone",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "For Blackstone, the 180-day expiry only frees shares to the extent its stockholders' agreement permits (see below).",
+    "quote": "In connection with this offering, we, the selling stockholder and all of our directors and executive officers will enter into lock-up agreements under which, subject to certain exceptions, we and they have agreed not to sell, transfer or dispose of or hedge, directly or indirectly, any shares of our common stock or any securities convertible into or exercisable or exchangeable for shares of our common stock for a period of 180 days after the date of this prospectus"
+   },
+   {
+    "label": "Blackstone: 25% of initial investment after first anniversary of closing",
+    "who": "Blackstone",
+    "share_pct": 25,
+    "rule": {
+     "type": "days",
+     "days": 365,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Measured from closing of the offering (not prospectus date); percentage of Blackstone's initial 9.9% investment, cumulative.",
+    "quote": "after the first, second and third anniversary of the closing of this offering, Blackstone may sell up to 25%, 67% and 75%, respectively, of its initial investment in 9.9% of our outstanding common stock"
+   },
+   {
+    "label": "Blackstone: up to 67% (cumulative) after second anniversary of closing",
+    "who": "Blackstone",
+    "share_pct": 67,
+    "rule": {
+     "type": "days",
+     "days": 730,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Cumulative; measured from closing of the offering.",
+    "quote": "after the first, second and third anniversary of the closing of this offering, Blackstone may sell up to 25%, 67% and 75%, respectively, of its initial investment in 9.9% of our outstanding common stock"
+   },
+   {
+    "label": "Blackstone: up to 75% (cumulative) after third anniversary of closing",
+    "who": "Blackstone",
+    "share_pct": 75,
+    "rule": {
+     "type": "days",
+     "days": 1095,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Cumulative; measured from closing of the offering.",
+    "quote": "after the first, second and third anniversary of the closing of this offering, Blackstone may sell up to 25%, 67% and 75%, respectively, of its initial investment in 9.9% of our outstanding common stock"
+   },
+   {
+    "label": "Blackstone: all shares after fifth anniversary of closing",
+    "who": "Blackstone",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 1826,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Measured from closing of the offering.",
+    "quote": "after the fifth anniversary of the closing of this offering, Blackstone may sell any shares of our common stock"
+   }
+  ],
+  "notes": "Blackstone anniversaries are measured from the offering closing, not the prospectus date; expressed as 365/730/1095/1826 days with on_day false (closing is typically a couple of days after the prospectus date, so actual dates are slightly later). Blackstone percentages are cumulative shares of its initial 9.9% investment. Other Blackstone exceptions (affiliate transfers, sales to stay under 9.9% on buybacks, change of control, company/AIG consent) not modeled. The 'No Sales of Similar Securities' paragraph includes existing stockholders (AIG and Blackstone) in the 180-day lock-up."
+ },
+ "ALAB": {
+  "summary": "About 5.9 million shares held by non-executive employees and service providers may be released at the open of the second trading day after Q1 2024 earnings if the stock closed at least 25% above the $36 IPO price on 5 of the 10 trading days ending the first full trading day after that release; all other locked shares are released at the earlier of the open of the second trading day after Q2 2024 earnings or the end of day 180.",
+  "releases": [
+   {
+    "label": "Early release: ~5.9M employee shares after Q1 earnings if price test met",
+    "who": "current employees and service providers (excluding executive officers and directors, including founders)",
+    "share_pct": null,
+    "rule": null,
+    "combine": "latest",
+    "alternatives": [
+     {
+      "type": "earnings",
+      "nth": 1,
+      "quarter_end": "2024-03-31",
+      "offset_trading_days": 2,
+      "earliest_days": null
+     },
+     {
+      "type": "price",
+      "pct_above_ipo": 25,
+      "days_required": 5,
+      "window": 10,
+      "start_after": "window of 10 consecutive full trading days ending on the close of the first full trading day after the first post-IPO earnings release",
+      "offset_trading_days": 0
+     }
+    ],
+    "condition": "Approximately 5.9 million shares (not a stated percentage). Closing price on Nasdaq must be at least 25% above the IPO price for any 5 of the 10 consecutive full trading days ending on the close of the first full trading day after the Q1 earnings release.",
+    "quote": "approximately 5.9 million shares of our outstanding common stock and securities directly or indirectly convertible into or exchangeable or exercisable for our common stock held by our current employees and service providers (excluding current executive officers and directors, including our founders) may be sold beginning at the opening of trading on the second trading day immediately following our public release of earnings for the first quarter following the most recent period for which financial statements are included in this prospectus (such release, our “earnings release”); provided, that the last reported closing price of our common stock on Nasdaq is at least 25% greater than the initial public offering price per share set forth on the cover of this prospectus for any five trading days out of the 10 consecutive full trading day period ending on the closing of the first full trading day immediately following our earnings release."
+   },
+   {
+    "label": "Lock-up expiry: earlier of Q2 earnings (+2 trading days) or 180 days",
+    "who": "all locked holders (directors, executive officers, selling stockholders and other lock-up signatories)",
+    "share_pct": 100,
+    "rule": null,
+    "combine": "earliest",
+    "alternatives": [
+     {
+      "type": "earnings",
+      "nth": 2,
+      "quarter_end": "2024-06-30",
+      "offset_trading_days": 2,
+      "earliest_days": null
+     },
+     {
+      "type": "days",
+      "days": 180,
+      "on_day": false
+     }
+    ],
+    "condition": "",
+    "quote": "during the period ending on the 180th day after the date of this prospectus (in our case), and in the case of all other holders, on the earlier of (i) the opening of trading on the second trading day immediately following our public release of earnings for the second quarter following the most recent period for which financial statements are included in this prospectus and (ii) the 180th day after the date of this prospectus"
+   }
+  ],
+  "notes": "Most recent financial statements in the prospectus are for the year ended December 31, 2023, so the 'first quarter following' is the quarter ended 2024-03-31 and the 'second quarter following' is 2024-06-30. The Shares Eligible for Future Sale table says 'The later of' Q2 earnings and the 180th day, but the lock-up covenant text (both in Shares Eligible for Future Sale and Underwriting) and the risk factor say 'the earlier of'; I followed 'earlier of' and treated the table as a drafting error. The 180-day leg is 'period ending on the 180th day' so on_day false."
+ },
+ "RBRK": {
+  "summary": "Non-executive employees may sell up to 25% of their March 15, 2024 holdings starting the trading day after any 10-trading-day window in which the stock closed above 130% of the $32 IPO price on at least 5 days (one after the Q1 FY2025 earnings release, quarter ending April 30, 2024) during an open trading window; everything else is released at the earlier of the start of the open trading window after earnings for the quarter ending July 31, 2024 or 180 days.",
+  "releases": [
+   {
+    "label": "Early release: 25% for employees if price >130% of IPO after first earnings",
+    "who": "Employee Stockholders (employees who are not directors or members of the executive leadership team)",
+    "share_pct": 25,
+    "rule": null,
+    "combine": "latest",
+    "alternatives": [
+     {
+      "type": "earnings",
+      "nth": 1,
+      "quarter_end": "2024-04-30",
+      "offset_trading_days": 2,
+      "earliest_days": null
+     },
+     {
+      "type": "price",
+      "pct_above_ipo": 30,
+      "days_required": 5,
+      "window": 10,
+      "start_after": "at least one of the qualifying days must be after the Initial Earnings Release (fiscal quarter ending April 30, 2024)",
+      "offset_trading_days": 1
+     }
+    ],
+    "condition": "25% of shares held and fully vested convertible securities as of March 15, 2024. Closing price on NYSE must exceed 130% of IPO price on at least 5 of any 10 consecutive trading days, at least one of which is after the Initial Earnings Release; release at the opening of the first trading day after that 10-day window, and the date must fall in a broadly applicable open trading window under the insider trading policy.",
+    "quote": "Notwithstanding the foregoing, if (i) a holder is an Employee Stockholder, and (ii) the closing price of our Class A common stock on NYSE has exceeded 130% of the initial public offering price per share set forth on the cover page of this prospectus for at least five trading days (one of which must be a trading day occurring after the date of the Initial Earnings Release) out of any 10-consecutive trading day period, provided that such applicable date occurs in a broadly applicable “open trading window” period under our insider trading policy, such Employee Stockholder may sell in the public market, beginning at the opening of trading on the first trading day after the applicable 10-consecutive trading day period up to 25% of the sum of (i) the outstanding shares of common stock that are held by such Employee Stockholder as of March 15, 2024, and (ii) the securities convertible into or exchangeable or exercisable for common stock that were held by such Employee Stockholder and fully vested as of March 15, 2024."
+   },
+   {
+    "label": "Lock-up expiry: earlier of open window after Q2 earnings or 180 days",
+    "who": "all locked holders",
+    "share_pct": 100,
+    "rule": null,
+    "combine": "earliest",
+    "alternatives": [
+     {
+      "type": "earnings",
+      "nth": 2,
+      "quarter_end": "2024-07-31",
+      "offset_trading_days": 1,
+      "earliest_days": null
+     },
+     {
+      "type": "days",
+      "days": 180,
+      "on_day": false
+     }
+    ],
+    "condition": "Earnings leg is the date an open trading window commences under the insider trading policy after the release of earnings for the quarter ending July 31, 2024.",
+    "quote": "during the period ending the earlier of (i) the date on which an open trading window period commences following our release of earnings for the quarter ending July 31, 2024, or (ii) the date that is 180 days after the date of this prospectus, which we refer to as the Lock-up Period."
+   }
+  ],
+  "notes": "Fiscal year ends January 31; first post-IPO earnings is for the quarter ending April 30, 2024, second for July 31, 2024. The prospectus does not say how many trading days after the earnings release the open trading window commences; I assumed the first trading day after the release (offset 1). In the price test the release is at the open of the first trading day after the 10-day window, so I set offset_trading_days 1 on the price rule; the earnings leg uses offset 2 because the earliest qualifying day is the trading day after the release. 130% of IPO price coded as pct_above_ipo 30 (test is 'exceeded', i.e. strictly greater)."
+ },
+ "LINE": {
+  "summary": "All directors, officers, pre-IPO holders and named investors are locked up for 180 days after the prospectus date with no staged or early release.",
+  "releases": [
+   {
+    "label": "180-day expiry",
+    "who": "all locked holders (directors, officers, all pre-IPO stockholders, BentallGreenOak, D1 Capital, Oxford, Stonepeak, Bay Grove)",
+    "share_pct": 100,
+    "rule": {
+     "type": "days",
+     "days": 180,
+     "on_day": false
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "",
+    "quote": "We and all of our directors and officers, holders of all of our outstanding stock and BentallGreenOak, D1 Capital, Oxford and Stonepeak (each a “lock-up signatory”) have agreed that, without the prior written consent of the representatives on behalf of the underwriters, we and they will not, and will not publicly disclose an intention to, during the period ending 180 days after the date of this prospectus (the “restricted period”)"
+   }
+  ],
+  "notes": "Prospectus dated July 24, 2024. Bay Grove's lock-up runs 'continuing through the date 180 days after the date of this prospectus', consistent with 'period ending 180 days', so on_day false. About 74% of shares outstanding are subject to lock-ups; DSP purchasers who are directors/officers are also locked. No price or earnings-based early release found."
+ },
+ "CRCL": {
+  "summary": "Non-officer, non-selling employees get 15% of their shares (about 1.4 million) released on the second trading day after Q2 2025 earnings; all other locked shares are released at the earlier of the end of the second trading day after Q3 2025 earnings or 180 days.",
+  "releases": [
+   {
+    "label": "Early release: 15% for employees after Q2 2025 earnings",
+    "who": "employees who are not selling stockholders or Section 16 officers",
+    "share_pct": 15,
+    "rule": {
+     "type": "earnings",
+     "nth": 1,
+     "quarter_end": "2025-06-30",
+     "offset_trading_days": 2,
+     "earliest_days": null
+    },
+    "combine": null,
+    "alternatives": [],
+    "condition": "Approximately 1.4 million shares; no price test.",
+    "quote": "Notwithstanding the foregoing, if the stockholder is an employee of ours and is not a selling stockholder in this offering or an officer as defined under Section 16 of the Exchange Act, then on the date that is the second trading day after we publicly announce our earnings for the quarter ending June 30, 2025, 15% of the aggregate number of shares of Class A common stock and shares underlying vested equity awards that settle in Class A common stock, in each case held by such employee as of such date will be released from the foregoing restrictions"
+   },
+   {
+    "label": "Lock-up expiry: earlier of Q3 2025 earnings (+2 trading days) or 180 days",
+    "who": "all locked holders",
+    "share_pct": 100,
+    "rule": null,
+    "combine": "earliest",
+    "alternatives": [
+     {
+      "type": "earnings",
+      "nth": 2,
+      "quarter_end": "2025-09-30",
+      "offset_trading_days": 3,
+      "earliest_days": null
+     },
+     {
+      "type": "days",
+      "days": 180,
+      "on_day": false
+     }
+    ],
+    "condition": "",
+    "quote": "for a period ending on the earlier of (i) the date that is the second trading day after we publicly announce our earnings for the quarter ending September 30, 2025 and (ii) the date that is 180 days after the date of this prospectus"
+   }
+  ],
+  "notes": "The final expiry is worded as a restricted 'period ending on' the second trading day after Q3 earnings, so I treated shares as free the next trading day (offset 3, analogous to 'close of trading on the nth day'); if read as free on that day it would be offset 2. The employee release is 'on the date that is the second trading day after' Q2 earnings, so offset 2 (free that day)."
+ },
+ "CHYM": {
+  "summary": "Non-officer employees may sell up to 25% (about 14.1 million shares) at the later of the second full trading day after Q2 2025 earnings or the first non-blackout date more than 90 days after the prospectus; all shares are released at the earliest of the second full trading day after Q3 2025 earnings, a possible Blackout-Related Release, or 180 days.",
+  "releases": [
+   {
+    "label": "Employee release: 25% at later of Q2 earnings (+2) or day 91 outside blackout",
+    "who": "current employees (excluding directors and Section 16 officers)",
+    "share_pct": 25,
+    "rule": null,
+    "combine": "latest",
+    "alternatives": [
+     {
+      "type": "earnings",
+      "nth": 1,
+      "quarter_end": "2025-06-30",
+      "offset_trading_days": 2,
+      "earliest_days": null
+     },
+     {
+      "type": "days",
+      "days": 91,
+      "on_day": true
+     }
+    ],
+    "condition": "The 90+ day date must not fall in a regularly-scheduled blackout period under the insider trading policy. Up to 14,082,451 shares; prospectus table gives expected timing of September 10, 2025.",
+    "quote": "with respect to current employees (excluding any of our directors or officers (as defined in Rule 16a-1(f) of the Exchange Act)) as of the date of this prospectus, up to 25% of the aggregate number of shares of Class A common stock, shares issuable upon exercise of stock options or warrants, and shares issuable upon vesting and settlement of RSUs, held as of the date of this prospectus may be sold beginning at the later of: (i) the beginning of the day on the second full trading day following our public announcement of earnings for the quarter ending June 30, 2025 and (ii) the first date that (A) is more than 90 days following the date of this prospectus and (B) does not occur during a regularly-scheduled blackout period under our insider trading policy"
+   },
+   {
+    "label": "Full release: earliest of Q3 earnings (+2), blackout-related release, or 180 days",
+    "who": "all locked holders",
+    "share_pct": 100,
+    "rule": null,
+    "combine": "earliest",
+    "alternatives": [
+     {
+      "type": "earnings",
+      "nth": 2,
+      "quarter_end": "2025-09-30",
+      "offset_trading_days": 2,
+      "earliest_days": null
+     },
+     {
+      "type": "days",
+      "days": 180,
+      "on_day": false
+     }
+    ],
+    "condition": "Also a Blackout-Related Release: if the lock-up is scheduled to end during or within five trading days before a regularly-scheduled blackout period and it is more than 100 days after the prospectus date, release occurs 10 trading days before that blackout period (to be announced at least two trading days in advance). Prospectus table gives expected timing of November 10, 2025.",
+    "quote": "Full Release The terms of the lock-up agreements release all shares upon the earliest of: (1) the beginning of the day on the second full trading day following our public announcement of earnings for the quarter ending September 30, 2025, (ii) if the lock-up period is scheduled to end during or within five trading days prior to a regularly-scheduled blackout period under our insider trading policy and it is more than 100 days following the date of this prospectus, 10 trading days before such regularly-scheduled blackout period (the “Blackout-Related Release”), or (iii) 180 days following the date of this prospectus."
+   }
+  ],
+  "notes": "'More than 90 days following the date of this prospectus' coded as day 91, on_day true. The Blackout-Related Release cannot be expressed as a rule object (depends on the insider-trading blackout calendar), so it is described in condition only. For the 180-day leg I used on_day false because the covenant is 'during the period ending up to 180 days after the date of this prospectus', though the Full Release text says release 'upon … 180 days following'. Separate company market standoff agreements also run 180 days."
  }
 }
