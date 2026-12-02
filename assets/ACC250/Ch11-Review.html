@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACC 250 Chapter 11 Review</title>
+<style>
+
+
+:root { --bg:#f1f1ef; --ink:#16263a; --muted:#5c6863; --accent:#1a7a5e;
+        --red:#b3200f; --card:#fff; --border:#dfe3e0; }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; background:#0d1310; }
+body { font:16px/1.5 "Segoe UI",system-ui,sans-serif; color:var(--ink);
+  display:flex; align-items:center; justify-content:center; overflow:hidden; }
+#stage { position:relative; width:1600px; height:900px; transform-origin:center center;
+  background:var(--bg); box-shadow:0 18px 60px rgba(0,0,0,.5); overflow:hidden; }
+.s { position:absolute; inset:0; padding:64px 90px 80px; display:none;
+  flex-direction:column; justify-content:center; }
+.s.on { display:flex; animation:in .32s ease both; }
+@keyframes in { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+h1 { font-family:Charter,"Bitstream Charter",Cambria,Georgia,serif;
+  font-size:70px; line-height:1.12; margin:0 0 22px; font-weight:700; }
+.title { justify-content:center; }
+.title .tstack { max-width:1300px; }
+.title-date { position:absolute; left:90px; right:90px; bottom:48px; margin:0;
+  color:var(--muted); font-size:20px; }
+h2 { font-family:Charter,"Bitstream Charter",Cambria,Georgia,serif; font-size:46px; margin:0 0 26px;
+  font-weight:700; color:var(--ink); }
+h2::after { content:""; display:block; width:110px; height:6px; background:var(--accent);
+  border-radius:3px; margin-top:14px; }
+h3 { font-family:Charter,Cambria,Georgia,serif; font-size:28px; margin:0 0 12px; font-weight:700; }
+p { margin:.35em 0; }
+.eyebrow { font-size:19px; letter-spacing:.16em;
+  color:var(--accent); font-weight:700; margin:0 0 14px; }
+.lede { font-size:29px; line-height:1.45; color:var(--muted); margin:.2em 0; }
+.fine { font-size:20px; color:var(--muted); line-height:1.5; }
+.hl  { color:var(--accent); font-weight:700; }
+.hlr { color:var(--red); font-weight:700; }
+
+/* ---- definition / question / answer blocks ---- */
+.def { background:var(--card); border:1px solid var(--border); border-left:8px solid var(--accent);
+  border-radius:12px; padding:24px 30px; box-shadow:0 4px 16px rgba(0,0,0,.07); }
+.def .term { font:700 32px Charter,Cambria,Georgia,serif; color:var(--accent); margin:0 0 8px; }
+.def p { font-size:28px; line-height:1.42; margin:0; }
+
+.ask { background:#fdf6e3; border:1px solid #e8dcb8; border-left:8px solid #b8901f;
+  border-radius:12px; padding:22px 28px; }
+.ask .qlab { font:700 17px "Segoe UI",sans-serif; letter-spacing:.15em;
+  color:#8a6d1f; display:block; margin-bottom:8px; }
+.ask p { font-size:27px; line-height:1.4; margin:0; }
+
+.tests { display:grid; gap:14px; margin-top:22px; }
+.test { display:grid; grid-template-columns:52px 1fr; align-items:start; gap:18px;
+  background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px 22px;
+  font-size:25px; line-height:1.35; box-shadow:0 3px 12px rgba(0,0,0,.05); }
+.test .n { width:52px; height:52px; border-radius:50%; background:var(--accent); color:#fff;
+  display:grid; place-items:center; font:700 25px "Segoe UI",sans-serif; }
+
+.items { list-style:none; margin:18px 0 0; padding:0; display:grid; gap:13px; }
+.items li { display:grid; grid-template-columns:1fr 190px; align-items:center; gap:22px;
+  background:var(--card); border:1px solid var(--border); border-radius:11px;
+  padding:15px 22px; font-size:25px; line-height:1.3; box-shadow:0 3px 12px rgba(0,0,0,.05); }
+.items li .why { grid-column:1/-1; font-size:20px; color:var(--muted); margin-top:-2px; }
+.chip { justify-self:end; padding:7px 16px; border-radius:999px; font:700 19px "Segoe UI",sans-serif;
+  letter-spacing:.04em; text-align:center; white-space:nowrap; }
+.chip.yes { background:#dff2e8; color:#12664c; border:1px solid #a9d6b8; }
+.chip.no  { background:#fbe6e2; color:var(--red); border:1px solid #eab8ae; }
+
+.answer { margin-top:22px; background:var(--accent); color:#fff; border-radius:12px;
+  padding:16px 28px; font:700 32px Charter,Cambria,Georgia,serif; display:inline-block; }
+.answer.neg { background:var(--red); }
+.key { margin-top:22px; background:#dff2e8; border:2px solid var(--accent); border-radius:14px;
+  padding:20px 32px; text-align:center; color:#12664c;
+  font:700 31px/1.34 Charter,"Bitstream Charter",Cambria,Georgia,serif;
+  box-shadow:0 5px 20px rgba(26,122,94,.16); }
+.key .klab { display:block; margin-bottom:8px; color:var(--accent);
+  font:700 16px/1 "Segoe UI",sans-serif; letter-spacing:.18em; }
+.key .hl { color:var(--accent); }
+.note { margin-top:14px; background:var(--card); border:1px solid var(--border);
+  border-left:8px solid var(--accent); border-radius:12px; padding:16px 22px;
+  font-size:25px; line-height:1.35; color:var(--ink); box-shadow:0 3px 12px rgba(0,0,0,.05); }
+
+.two { display:grid; grid-template-columns:1fr 1fr; gap:34px; align-items:start; }
+
+/* ---- statements ---- */
+.stmt { background:var(--card); border:1px solid var(--border); border-radius:12px;
+  padding:18px 26px 14px; box-shadow:0 4px 16px rgba(0,0,0,.07); }
+.stmt h3 { font-size:25px; margin:0 0 10px; }
+.stmt table { width:100%; border-collapse:collapse; font-size:24px; }
+.stmt th { color:var(--muted); font-size:17px; letter-spacing:.06em;
+  text-align:right; border-bottom:2px solid var(--ink); padding:5px 8px; }
+.stmt th:first-child, .stmt td:first-child { text-align:left; }
+.stmt td { padding:7px 8px; text-align:right; border-bottom:1px solid #e7ebe8; }
+.stmt tr.total td { font-weight:700; border-top:2px solid var(--ink); border-bottom:2px solid var(--ink); }
+.scen { font-size:23px; line-height:1.42; }
+.scen h3 { font-size:25px; margin:0 0 8px; }
+.scen ul { margin:0 0 16px; padding-left:1.15em; }
+.scen li { margin:.28em 0; }
+
+.notes { margin-top:16px; background:var(--card); border:1px solid var(--border);
+  border-left:8px solid #b8901f; border-radius:12px; padding:14px 24px; }
+.notes p { margin:6px 0; font-size:20px; line-height:1.4; }
+.notes b { color:#8a6d1f; }
+.eq { margin-top:8px; text-align:center; font:700 38px Charter,Cambria,Georgia,serif; }
+
+[data-step] { opacity:0; visibility:hidden; transition:opacity .2s ease; }
+[data-step].on { opacity:1; visibility:visible; }
+
+#bar { position:absolute; left:0; bottom:0; height:5px; background:var(--accent); z-index:5; }
+#num { position:absolute; right:26px; bottom:16px; font-size:17px; color:var(--muted); z-index:5; }
+#hint { position:fixed; left:14px; bottom:10px; font-size:13px; color:#5d6b64; z-index:9; }
+
+/* ---- MCQ ---- */
+.opts { list-style:none; margin:20px 0 0; padding:0; display:grid; gap:11px; }
+.opts li { display:grid; grid-template-columns:48px 1fr 44px; align-items:center; gap:16px;
+  background:var(--card); border:1px solid var(--border); border-radius:11px;
+  padding:13px 20px; font-size:25px; line-height:1.3; box-shadow:0 3px 12px rgba(0,0,0,.05); }
+.opts .lab { width:48px; height:48px; border-radius:50%; background:#eef1ef; color:var(--ink);
+  display:grid; place-items:center; font:700 22px "Segoe UI",sans-serif; }
+.opts .mk { text-align:center; font-size:30px; font-weight:700; }
+.opts .mk.ok { color:var(--accent); }
+.opts .mk.no { color:#c6cdc8; }
+.ans { margin-top:20px; background:#dff2e8; border:2px solid var(--accent); border-radius:14px;
+  padding:16px 28px; color:#12664c; font-size:24px; line-height:1.42; }
+.ans b { font:700 27px Charter,"Bitstream Charter",Cambria,Georgia,serif; }
+.given { background:var(--card); border:1px solid var(--border); border-left:8px solid var(--accent);
+  border-radius:12px; padding:16px 22px; font-size:20px; line-height:1.45;
+  box-shadow:0 3px 12px rgba(0,0,0,.05); }
+.given h3 { font-size:22px; margin:0 0 4px; }
+.given h3.y2 { margin-top:14px; }
+.given ul { margin:0; padding-left:1.1em; }
+.given li { margin:.18em 0; }
+.two .opts li { font-size:23px; padding:11px 18px; }
+.two .ans { font-size:21px; padding:14px 22px; }
+
+/* ---- fill-in-the-blank statements ---- */
+.bl { display:inline-block; min-width:104px; padding:2px 10px; border:2px dashed #c3ccc6;
+  border-radius:8px; color:var(--accent); font-weight:700; }
+.stmt.q table { font-size:22px; }
+.stmt.q td { padding:8px 8px; }
+.stmt.q .given-amt { color:var(--muted); }
+
+/* ================= one-page handout (Ctrl+P) =================
+   Screen stays a slide deck; print flattens it onto one sheet.
+   Answers are hidden by default. Press K for the answer key. */
+.printhead, .printfoot { display:none; }
+@media print {
+  @page { size:letter portrait; margin:5mm 10mm; }
+  html, body { height:auto; background:#fff; display:block; overflow:visible; color:#000; }
+  body { font:8.5pt/1.26 "Segoe UI",system-ui,sans-serif; }
+  #stage { position:static; width:auto; height:auto; transform:none !important;
+           background:#fff; box-shadow:none; overflow:visible; }
+  .s { position:static; display:block !important; padding:0; margin:0 0 3.1mm;
+       animation:none; break-inside:avoid; }
+  .s.title, #bar, #num, #hint, .notes, .ans { display:none !important; }
+
+  .printhead { display:block; margin:0 0 1.6mm; padding-bottom:1mm;
+    border-bottom:1.4pt solid #000; font:700 11.5pt Charter,Cambria,Georgia,serif; }
+  .printhead span { float:right; font:400 8.5pt "Segoe UI",sans-serif; }
+  .printfoot { display:block; margin-top:1.2mm; font-size:6.5pt; line-height:1.3; color:#444; }
+
+  .eyebrow { margin:0 0 .5mm; font-size:6.6pt; letter-spacing:.08em; color:#000; }
+  .ask { background:none; border:0; border-left:2.4pt solid #000; border-radius:0;
+         padding:0 0 0 3mm; }
+  .ask .qlab { display:inline; margin:0 2mm 0 0; font-size:7.2pt; color:#000; }
+  .ask p { display:inline; font-size:9pt; }
+
+  .opts { margin:.6mm 0 0; gap:0; }
+  .opts li { display:grid; grid-template-columns:6mm 1fr; gap:2mm; align-items:start;
+             background:none; border:0; border-radius:0; box-shadow:none;
+             padding:.2mm 0; font-size:8.5pt; }
+  .opts .lab { width:auto; height:auto; background:none; border-radius:0; place-items:start;
+               font:700 8.5pt/1.26 "Segoe UI",sans-serif; }
+  .opts .mk { display:none; }
+
+  .two { display:grid; grid-template-columns:0.9fr 1.1fr; gap:3.4mm; align-items:start; }
+  .given { box-shadow:none; border:.6pt solid #999; border-left:2.4pt solid #000;
+           border-radius:0; padding:1.6mm 2.4mm; font-size:7.6pt; line-height:1.28; }
+  .given h3 { font-size:8.2pt; margin:0 0 .5mm; }
+  .given h3.y2 { margin-top:2mm; }
+
+  .stmt { box-shadow:none; border:.6pt solid #999; border-radius:0; padding:1.6mm 2.4mm; }
+  .stmt + .stmt, .stmt[style] { margin-top:2.4mm !important; }
+  .stmt h3 { font-size:8.6pt; margin:0 0 .8mm; }
+  .stmt.q table { font-size:8.2pt; }
+  .stmt th { font-size:6.8pt; padding:.5mm 2mm; }
+  .stmt.q td { padding:.85mm 2mm; }
+  .bl { min-width:19mm; padding:.4mm 1.6mm; border:.8pt dashed #666; color:#000; }
+  .bl > span { visibility:hidden !important; }
+
+  /* K = answer key */
+  html.showkey .bl > span,
+  html.showkey [data-step] { visibility:visible !important; opacity:1 !important; }
+  html.showkey .opts .mk { display:block; }
+  html.showkey .ans { display:block; background:none; border:0; border-left:2.4pt solid #000;
+                      border-radius:0; padding:0 0 0 3mm; margin-top:1.4mm;
+                      color:#000; font-size:8.5pt; }
+  html.showkey .notes { display:block; background:none; border:0; border-left:2.4pt solid #000;
+                        border-radius:0; padding:0 0 0 3mm; margin-top:2mm; }
+  html.showkey .notes p { font-size:8.5pt; margin:.6mm 0; }
+}
+
+
+/* ---- Ch2: five options per MCQ, an account bank, and journal-entry blanks ---- */
+.opts li { font-size:23px; padding:11px 18px; }
+
+.setgrid { display:grid; grid-template-columns:0.58fr 1fr; gap:30px; align-items:start;
+  margin-top:18px; }
+.banktitle { font:700 18px "Segoe UI",sans-serif; letter-spacing:.14em;
+  color:var(--accent); margin:0 0 10px; }
+.bank { list-style:none; margin:0; padding:0; display:grid; gap:5px; }
+.bank li { display:grid; grid-template-columns:38px 1fr; align-items:center; gap:12px;
+  background:var(--card); border:1px solid var(--border); border-radius:10px;
+  padding:6px 14px; font-size:20px; line-height:1.25; box-shadow:0 3px 12px rgba(0,0,0,.05); }
+.bank .lab { width:38px; height:38px; border-radius:50%; background:#eef1ef; color:var(--ink);
+  display:grid; place-items:center; font:700 18px "Segoe UI",sans-serif; }
+.bank.wide { grid-template-columns:1fr 1fr; grid-template-rows:repeat(5,auto);
+  grid-auto-flow:column; gap:10px 28px; margin-top:18px; }
+.bank.wide li { font-size:24px; padding:11px 18px; grid-template-columns:46px 1fr; }
+.bank.wide .lab { width:46px; height:46px; font-size:21px; }
+
+.je { background:var(--card); border:1px solid var(--border); border-radius:12px;
+  padding:16px 24px 12px; box-shadow:0 4px 16px rgba(0,0,0,.07); }
+.je table { width:100%; border-collapse:collapse; font-size:24px; }
+.je th { color:var(--muted); font-size:17px; letter-spacing:.06em;
+  text-align:right; border-bottom:2px solid var(--ink); padding:5px 8px; }
+.je th:first-child { text-align:left; }
+.je th.amt { width:140px; }
+.je td { padding:11px 8px; text-align:right; border-bottom:1px solid #e7ebe8; }
+.je td:first-child { text-align:left; }
+.je td.cr { padding-left:54px; }
+.je tbody tr:last-child td { border-bottom:0; }
+.je .bl { min-width:330px; text-align:left; font-size:23px; }
+.setgrid .ans { margin-top:18px; font-size:22px; padding:14px 24px; line-height:1.4; }
+/* the six transaction slides: no box of their own on screen, two columns in print */
+.txset, .tset { display:contents; }
+
+/* ---- the month's six transactions, listed up front (screen only) ----
+   Questions 4-11 all work from one run of transactions, so the class sees the
+   whole month at once before recording any of it. On the printed sheet every
+   transaction is restated in its own question a few centimetres below, so the
+   list there would only be a second copy. */
+.txlist { list-style:none; margin:20px 0 0; padding:0; display:grid; gap:11px; }
+.txlist li { display:grid; grid-template-columns:50px 1fr; align-items:center; gap:18px;
+  background:var(--card); border:1px solid var(--border); border-radius:11px;
+  padding:13px 22px; font-size:23px; line-height:1.3; box-shadow:0 3px 12px rgba(0,0,0,.05); }
+.txlist .lab { width:50px; height:50px; border-radius:50%; background:#eef1ef; color:var(--ink);
+  display:grid; place-items:center; font:700 23px "Segoe UI",sans-serif; }
+
+/* ---- ending balances (Q10, Q11) ----
+   The question names the T-account but does not draw one: what is being asked
+   for is the balance it ends at and the side that balance sits on, and an
+   empty T-account grid on the slide only invites students to fill the grid. */
+.balq { background:var(--card); border:1px solid var(--border); border-radius:12px;
+  padding:22px 30px; box-shadow:0 4px 16px rgba(0,0,0,.07); }
+.balq .blab { margin:0 0 16px; color:var(--accent);
+  font:700 19px "Segoe UI",sans-serif; letter-spacing:.14em; }
+.balq p.line { font-size:26px; line-height:2.0; margin:0 0 12px; }
+.balq p.line:last-child { margin:0; }
+.balq .bl { min-width:150px; font-size:25px; text-align:center; }
+/* the ",000" is printed, so the blank only ever takes a number a self-made
+   scantron can carry (0-99) */
+.balq .scale { font-size:26px; }
+/* the six stems recapped beside the question; the printed sheet has them already */
+.recap .given { font-size:20px; }
+.recap .given li { margin:.3em 0; }
+.recap .given b { color:var(--accent); }
+
+@media print {
+  /* The handout is a TWO-page sheet, not a one-page squeeze: the transactions
+     are listed once at the top, each question only refers to its letter, and
+     the type is set to be read rather than to fit. (User, 2026-09-22.) */
+  @page { margin:7mm 13mm; }
+  body { font:10.5pt/1.4 "Times New Roman",Times,serif; }
+  /* The handout is set in Times New Roman throughout. The screen deck keeps the
+     house Charter/Segoe pairing; this rule only ever applies to paper, and it
+     re-declares the family everywhere the deck names one, leaving every size
+     and weight alone. (User, 2026-09-22.) */
+  body, .printhead, .printfoot, .eyebrow, .banktitle, .ask .qlab, .ask p,
+  .opts li, .opts .lab, .txlist li, .txlist .lab, .bank li, .bank .lab,
+  .je table, .je th, .balq p.line, .balq .blab, .balq .scale, .bl,
+  html.showkey .ans, html.showkey .ans b {
+    font-family:"Times New Roman",Times,serif;
+  }
+
+  /* The set question is one block and prints as one, starting at its own
+     set-up paragraph: the transactions, the account list and Q4-Q11 all sit on
+     page 2, so nothing a student needs while writing is on the other side of
+     the sheet. Page 1 is Q1-Q3. .s carries break-inside:avoid, so no single
+     question splits either. Fitting all of it on one page is what sets the
+     spacing below -- it is about 160pt tighter than the block would be on its
+     own, and every millimetre of that came out of padding, never type size. */
+  .txlist-slide { break-before:page; page-break-before:always; }
+  .s { margin:0 0 1.6mm; }
+  /* no per-question headings on paper: the "Q4" label and the stem name the
+     question, and the eyebrows were a presenter's rail label, not a reader's.
+     (User, 2026-09-22.) */
+  .eyebrow { display:none; }
+  .ask { border-left-width:2.8pt; padding-left:3.4mm; }
+  .ask .qlab { font-size:8.4pt; margin-right:2.6mm; }
+  .ask p { font-size:10pt; }
+  .key { display:none !important; }
+
+  /* the six transactions, printed once, above every question that uses them */
+  .txlist-slide { display:block !important; }
+  .txlist { margin:1.2mm 0 0; gap:0; }
+  .txlist li { display:grid; grid-template-columns:7mm 1fr; gap:2.4mm; align-items:start;
+    background:none; border:0; border-radius:0; box-shadow:none;
+    padding:.5mm 0; font-size:10.5pt; line-height:1.4; }
+  .txlist .lab { width:auto; height:auto; background:none; border-radius:0;
+    place-items:start; font:700 10.5pt/1.4 "Times New Roman",Times,serif; }
+  /* a question restates its transaction on screen and only names it in print */
+  .txfull { display:none; }
+
+  .opts { margin:1.6mm 0 0; gap:0; }
+  .opts li { display:grid; grid-template-columns:7mm 1fr; gap:2.4mm; align-items:start;
+    background:none; border:0; border-radius:0; box-shadow:none;
+    padding:1.5mm 0; font-size:10.5pt; line-height:1.4; }
+  .opts .lab { width:auto; height:auto; background:none; border-radius:0;
+    place-items:start; font:700 10.5pt/1.4 "Times New Roman",Times,serif; }
+  .opts .mk { display:none; }
+
+  .setgrid { display:block; margin-top:1.4mm; }
+  .bankwrap.repeat, .recap { display:none; }
+  .banktitle { font-size:8.4pt; letter-spacing:.08em; color:#000; margin:1.4mm 0 .8mm; }
+  .bank { gap:0; }
+  .bank.wide { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(5,auto);
+    grid-auto-flow:column; gap:0 8mm; margin-top:1.2mm; }
+  .bank li, .bank.wide li { display:grid; grid-template-columns:7mm 1fr; gap:2.4mm;
+    align-items:start; background:none; border:0; border-radius:0; box-shadow:none;
+    padding:.3mm 0; font-size:10.5pt; line-height:1.4; }
+  .bank .lab, .bank.wide .lab { width:auto; height:auto; background:none; border-radius:0;
+    place-items:start; font:700 10.5pt/1.4 "Times New Roman",Times,serif; }
+
+  /* an entry is narrow, so two still sit across the sheet without crowding */
+  .txset, .tset { display:grid; grid-template-columns:1fr 1fr; gap:0 9mm; }
+  .txset .s, .tset .s { margin-bottom:1.4mm; }
+
+  .je { box-shadow:none; border:.8pt solid #999; border-radius:0;
+    padding:1.4mm 3mm; margin-top:1.2mm; }
+  .je table { font-size:10.5pt; }
+  .je th { font-size:8pt; padding:.6mm 2.4mm; }
+  .je th.amt { width:19mm; }
+  .je td { padding:1.7mm 2.4mm; }
+  .je td.cr { padding-left:9mm; }
+  .je .bl { min-width:50mm; font-size:10.5pt; }
+  /* Every account blank is the same one-line box. The hidden answer still takes
+     up space, and a long one ("7. Service Revenue (+R, +SHE)") wrapped to two
+     lines, so Q10-Q11 printed taller and wider than the other entries. */
+  .je .bl { width:50mm; min-width:0; white-space:nowrap; overflow:hidden;
+    vertical-align:middle; }
+  html.showkey .je .bl { width:auto; min-width:50mm; overflow:visible; }
+
+  .balq { box-shadow:none; border:.8pt solid #999; border-radius:0;
+    padding:1.4mm 3mm; margin-top:1.2mm; }
+  .balq .blab { font-size:8pt; letter-spacing:.1em; color:#000; margin:0 0 1.2mm; }
+  .balq p.line { font-size:10.5pt; line-height:2.4; margin:0; }
+  .balq .bl { min-width:30mm; font-size:10.5pt; }
+  .balq .scale { font-size:10.5pt; }
+
+  .bl { padding:1mm 2.4mm; border-width:1pt; }
+  .printhead { margin:0 0 2.6mm; padding-bottom:1.6mm;
+    font:700 15pt "Times New Roman",Times,serif; }
+  .printhead span { font:400 10.5pt "Times New Roman",Times,serif; }
+  .printfoot { margin-top:2mm; font-size:8pt; line-height:1.4; }
+
+  /* K = answer key. The shared shell leaves two things broken here:
+     the generic rule hides .ans with !important, so no explanation ever
+     printed, and .opts li is a two-column grid, so the revealed tick
+     wrapped onto a line of its own at its 30px screen size. */
+  html.showkey .ans { display:block !important; margin-top:2mm; font-size:10.5pt;
+    line-height:1.45; }
+  html.showkey .ans b { font:700 11.5pt/1.4 "Times New Roman",Times,serif; }
+  html.showkey .opts li { grid-template-columns:7mm 1fr 6mm; }
+  html.showkey .opts .mk { display:block; font-size:10pt; line-height:1.4;
+    text-align:center; }
+}
+
+/* ---- Q3-Q6: four definitions against one list of four accounts ----
+   The accounts are listed once, across the slide; each definition is its own
+   numbered question with its letter revealed in turn. */
+.opts.four { grid-template-columns:repeat(4,1fr); gap:12px; }
+.opts.four li { grid-template-columns:48px 1fr; }
+.dq { list-style:none; margin:18px 0 0; padding:0; display:grid; gap:10px; }
+.dq li { display:grid; grid-template-columns:64px 1fr 96px; align-items:center; gap:16px;
+  background:var(--card); border:1px solid var(--border); border-radius:11px;
+  padding:11px 20px; font-size:23px; line-height:1.3; box-shadow:0 3px 12px rgba(0,0,0,.05); }
+.dq .qn { font:700 19px "Segoe UI",sans-serif; letter-spacing:.1em; color:#8a6d1f; }
+.dq .bl { min-width:0; text-align:center; font-size:24px; }
+@media print {
+  /* Page 1 now carries nine questions (Q1-Q9), so the option rows run tighter
+     than Ch2's airy 1.5 mm; the type size is unchanged. */
+  .opts li { padding:.85mm 0; }
+  .opts { margin-top:1mm; }
+  .opts.four { display:grid; grid-template-columns:repeat(4,auto); justify-content:start;
+    gap:0 9mm; margin-top:1.2mm; }
+  .opts.four li { grid-template-columns:5mm 1fr; }
+  html.showkey .opts.four li { grid-template-columns:5mm 1fr; }
+  .dq { margin:1mm 0 0; gap:0; }
+  .dq li { grid-template-columns:9mm 1fr 14mm; gap:2.4mm; align-items:center;
+    background:none; border:0; border-radius:0; box-shadow:none;
+    padding:1mm 0; font:10.5pt/1.4 "Times New Roman",Times,serif; }
+  .dq .qn { font:700 8.4pt "Times New Roman",Times,serif; letter-spacing:.08em; color:#000; }
+  .dq .bl { min-width:0; padding:.3mm 1mm; font-size:10.5pt; }
+}
+
+/* ---- Ch4: seven numeric answers against one scenario (Q12-Q18) ----
+   Same list shape as Ch3's four definitions, but the third column is a dollar
+   amount with its scale printed, so the blank only ever takes a whole number
+   of millions -- a 0-99 answer for the self-made scantron. */
+.dq.num { gap:8px; margin-top:16px; }
+.dq.num li { grid-template-columns:64px 1fr 330px; padding:8px 20px; }
+.dq.num .amt { text-align:right; white-space:nowrap; font-size:24px; }
+.dq.num .bl { min-width:110px; margin:0 2px; }
+.dq.num .scale { font-size:24px; }
+/* a key beside a ten-account bank: it sits in the entry column, under the
+   explanation, where the bank's height already pays for it */
+.setgrid .key { margin-top:16px; padding:16px 24px; font-size:26px; }
+@media print {
+  /* .dq.num outranks the print .dq rules, so its screen gap and margin are
+     re-zeroed here or they leak onto the sheet */
+  .dq.num { gap:0; margin-top:1mm; }
+  .dq.num li { grid-template-columns:9mm 1fr 44mm; padding:.7mm 0; }
+  /* page 2 carries Q8-Q9 plus both sets, so its option rows run at Ch3's
+     .85 mm only on page 1; here they are a touch tighter */
+  .pagebreak .opts li, .pagebreak + .s .opts li { padding:.6mm 0; }
+  .printfoot { margin-top:1.2mm; }
+  .dq.num .amt, .dq.num .scale { font-size:10.5pt; font-family:"Times New Roman",Times,serif; }
+  .dq.num .bl { min-width:15mm; }
+
+  /* Nine five-option MCQs do not fit one page at 10.5 pt (Ch3's page 1 had
+     four of its nine as one-line definitions). Page 1 is Q1-Q7; page 2 opens
+     with the two Cedar Mill questions (Q8-Q9) and carries both sets after
+     them, so the account list and every entry that uses it stay on one side
+     of the sheet. The break therefore sits on Q8, not on the set-up slide. */
+  .pagebreak { break-before:page; page-break-before:always; }
+}
+/* ---- Ch6: value options in one row on the sheet ---- */
+@media print {
+  .opts.short { display:grid; grid-template-columns:repeat(5,auto); justify-content:start;
+    gap:0 9mm; margin-top:1.2mm; }
+  .opts.short li { grid-template-columns:5mm auto; }
+  html.showkey .opts.short li { grid-template-columns:5mm auto 5mm; }
+}
+/* ---- left navigation rail (outside the stage; N toggles) ---- */
+:root { --railw: 236px; }
+body { padding-left:var(--railw); }
+body.norail { padding-left:0; }
+#rail { position:fixed; left:0; top:0; bottom:0; width:var(--railw); z-index:8;
+  background:#121a16; border-right:1px solid #24302a; overflow-y:auto;
+  padding:14px 0 18px; font:13px/1.35 "Segoe UI",system-ui,sans-serif; }
+body.norail #rail { display:none; }
+#rail .rhead { padding:0 16px 10px; color:#7d8c84; font-size:11px;
+  letter-spacing:.14em; font-weight:700; }
+#rail ol { list-style:none; margin:0; padding:0; }
+#rail li { display:grid; grid-template-columns:22px 1fr; gap:9px; align-items:start;
+  padding:8px 15px; cursor:pointer; color:#b6c3bb;
+  border-left:3px solid transparent; }
+#rail li:hover { background:#1a2520; color:#e4ece7; }
+#rail li.cur { background:#1d2f28; color:#fff; border-left-color:var(--accent); }
+#rail .rn { color:#6f7f76; font-weight:700; text-align:right; }
+#rail li.cur .rn { color:var(--accent); }
+#rail .rt { overflow-wrap:anywhere; }
+#hint { left:calc(var(--railw) + 14px); }
+body.norail #hint { left:14px; }
+@media print {
+  #rail { display:none !important; }
+  body { padding-left:0 !important; }
+}
+</style>
+</head>
+<body>
+<h1 class="printhead">ACC 250 &middot; Chapter 11 Review <span>Name: ______________________</span></h1>
+<nav id="rail" aria-label="Slides"><div class="rhead">Slides</div><ol></ol></nav>
+<div id="stage">
+
+<!-- ==== COVER ================================================== -->
+<section class="s title">
+  <div class="tstack">
+    <p class="eyebrow">ACC 250 &middot; Introduction to Financial Accounting</p>
+    <h1>Chapter 11 &mdash; Review Questions</h1>
+    <p class="lede">Seven questions on share counts, cash dividends, treasury stock, EPS, ROE and the P/E ratio,<br>
+       then the lecture&rsquo;s issue-and-repurchase example: one entry to record, and what the two transactions add up to.</p>
+  </div>
+  <p class="title-date">Fall 2026</p>
+</section>
+
+<!-- ==== Q1 ==================================================== -->
+<section class="s">
+  <p class="eyebrow">Authorized, issued, treasury, outstanding</p>
+  <div class="ask">
+    <span class="qlab">Q1</span>
+    <p>A corporation has 500,000 shares authorized, 260,000 shares outstanding and 40,000 shares in treasury. <strong>How many new shares can it still issue?</strong></p>
+  </div>
+  <ol class="opts short">
+    <li><span class="lab">A</span><span>160,000</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">B</span><span>200,000</span><span class="mk ok" data-step="1">&#10004;</span></li>
+    <li><span class="lab">C</span><span>240,000</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">D</span><span>300,000</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">E</span><span>460,000</span><span class="mk no" data-step="1">&#10008;</span></li>
+  </ol>
+  <p class="ans" data-step="2"><b>B.</b> Issued shares are those outstanding plus those in treasury: 260,000 + 40,000 = 300,000. What is left to issue is authorized minus issued: 500,000 &minus; 300,000 = 200,000. Treasury shares were issued once already, so 500,000 &minus; 260,000 = 240,000 (C) wrongly counts them as still available to issue.</p>
+</section>
+
+<!-- ==== Q2 ==================================================== -->
+<section class="s">
+  <p class="eyebrow">Authorization</p>
+  <div class="ask">
+    <span class="qlab">Q2</span>
+    <p>The board of directors of a new corporation authorizes 2,000,000 shares of common stock. No shares have been sold to investors yet. <strong>Which statement is correct?</strong></p>
+  </div>
+  <ol class="opts">
+    <li><span class="lab">A</span><span>Cash increases by the market value of the 2,000,000 shares.</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">B</span><span>No journal entry is recorded, because no shares have been sold.</span><span class="mk ok" data-step="1">&#10004;</span></li>
+    <li><span class="lab">C</span><span>Common Stock increases by the market value of the 2,000,000 shares.</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">D</span><span>Shares outstanding increase by 2,000,000.</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">E</span><span>Treasury stock increases by 2,000,000 shares.</span><span class="mk no" data-step="1">&#10008;</span></li>
+  </ol>
+  <p class="ans" data-step="2"><b>B.</b> Authorization only sets how many shares the corporation may issue; it is not a sale, so no cash comes in and no account changes. Cash and Common Stock move only when shares are issued to investors, and only then are there shares outstanding.</p>
+</section>
+
+<!-- ==== Q3 ==================================================== -->
+<section class="s">
+  <p class="eyebrow">Cash dividends</p>
+  <div class="ask">
+    <span class="qlab">Q3</span>
+    <p>A corporation has issued 150,000 shares of common stock and holds 30,000 of them as treasury stock. The board of directors declares a cash dividend of $2 per share. <strong>What is the total dividend?</strong></p>
+  </div>
+  <ol class="opts short">
+    <li><span class="lab">A</span><span>$60,000</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">B</span><span>$120,000</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">C</span><span>$240,000</span><span class="mk ok" data-step="1">&#10004;</span></li>
+    <li><span class="lab">D</span><span>$300,000</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">E</span><span>$360,000</span><span class="mk no" data-step="1">&#10008;</span></li>
+  </ol>
+  <p class="ans" data-step="2"><b>C.</b> Dividends are paid only to shareholders, not on treasury shares the corporation holds itself. Outstanding shares are 150,000 &minus; 30,000 = 120,000, and 120,000 &times; $2 = $240,000. Paying on every issued share gives $300,000 (D).</p>
+</section>
+
+<!-- ==== Q4 ==================================================== -->
+<section class="s">
+  <p class="eyebrow">Dividends and retained earnings</p>
+  <div class="ask">
+    <span class="qlab">Q4</span>
+    <p>A corporation earned net income of $50,000 and paid a $20,000 cash dividend. <strong>Which statement is correct?</strong></p>
+  </div>
+  <ol class="opts">
+    <li><span class="lab">A</span><span>Net income is $30,000, because the dividend is an expense.</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">B</span><span>Common Stock decreases by $20,000.</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">C</span><span>The dividend is reported on the income statement.</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">D</span><span>Retained Earnings does not change, because the dividend was paid in cash.</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">E</span><span>Retained Earnings decreases by $20,000, and net income stays at $50,000.</span><span class="mk ok" data-step="1">&#10004;</span></li>
+  </ol>
+  <p class="ans" data-step="2"><b>E.</b> A dividend is a cash payment but not an expense: it is not incurred to generate revenue, so it never reaches the income statement. It is a distribution of earnings, so it comes straight out of Retained Earnings: Ending RE = Beginning RE + NI &minus; Div.</p>
+</section>
+
+<!-- ==== Q5 ==================================================== -->
+<section class="s">
+  <p class="eyebrow">Treasury stock, EPS and ROE</p>
+  <div class="ask">
+    <span class="qlab">Q5</span>
+    <p>A corporation repurchases some of its own shares for cash. Net income does not change. <strong>What happens to EPS and ROE?</strong></p>
+  </div>
+  <ol class="opts">
+    <li><span class="lab">A</span><span>EPS higher; ROE lower.</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">B</span><span>EPS lower; ROE higher.</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">C</span><span>EPS lower; ROE lower.</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">D</span><span>EPS higher; ROE higher.</span><span class="mk ok" data-step="1">&#10004;</span></li>
+    <li><span class="lab">E</span><span>Neither changes, because net income is unchanged.</span><span class="mk no" data-step="1">&#10008;</span></li>
+  </ol>
+  <p class="ans" data-step="2"><b>D.</b> Treasury stock leaves fewer shares outstanding, the denominator of EPS, so EPS rises. The cash paid out lowers shareholders&rsquo; equity, the denominator of ROE, so ROE rises too. Both ratios improve with no change in net income.</p>
+</section>
+
+<!-- ==== Q6 ==================================================== -->
+<section class="s">
+  <p class="eyebrow">Earnings per share</p>
+  <div class="ask">
+    <span class="qlab">Q6</span>
+    <p>A corporation earned net income of $120,000. Throughout the year it had 50,000 shares of common stock issued, and 10,000 of them were held as treasury stock. <strong>What is its EPS?</strong></p>
+  </div>
+  <ol class="opts short">
+    <li><span class="lab">A</span><span>$2.00</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">B</span><span>$2.40</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">C</span><span>$3.00</span><span class="mk ok" data-step="1">&#10004;</span></li>
+    <li><span class="lab">D</span><span>$4.00</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">E</span><span>$12.00</span><span class="mk no" data-step="1">&#10008;</span></li>
+  </ol>
+  <p class="ans" data-step="2"><b>C.</b> EPS = Net Income &divide; Average Shares Outstanding. Outstanding shares are 50,000 &minus; 10,000 = 40,000, so EPS = $120,000 &divide; 40,000 = $3.00. Dividing by the 50,000 issued shares gives $2.40 (B).</p>
+</section>
+
+<!-- ==== Q7 ==================================================== -->
+<section class="s">
+  <p class="eyebrow">Price-to-earnings ratio</p>
+  <div class="ask">
+    <span class="qlab">Q7</span>
+    <p>Firm X&rsquo;s stock trades at $60 per share and its EPS is $5. Firm Y&rsquo;s stock trades at $36 per share and its EPS is $2. The two firms have similar growth prospects. <strong>Which stock is cheaper?</strong></p>
+  </div>
+  <ol class="opts">
+    <li><span class="lab">A</span><span>Firm X.</span><span class="mk ok" data-step="1">&#10004;</span></li>
+    <li><span class="lab">B</span><span>Firm Y.</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">C</span><span>Neither; they are equally cheap.</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">D</span><span>Cannot be compared without each firm&rsquo;s net income.</span><span class="mk no" data-step="1">&#10008;</span></li>
+    <li><span class="lab">E</span><span>Cannot be compared without each firm&rsquo;s shares outstanding.</span><span class="mk no" data-step="1">&#10008;</span></li>
+  </ol>
+  <p class="ans" data-step="2"><b>A.</b> P/E = Stock Price per Share &divide; EPS. Firm X: $60 &divide; $5 = 12; Firm Y: $36 &divide; $2 = 18. Investors pay $12 for each dollar of Firm X&rsquo;s earnings and $18 for Firm Y&rsquo;s, so X is cheaper even though Y&rsquo;s share price is lower.</p>
+</section>
+
+<!-- ==== THE TWO TRANSACTIONS ================================== -->
+<section class="s txlist-slide" data-nav="The two transactions">
+  <p class="eyebrow">Questions 8&ndash;11 &middot; Issuing and repurchasing shares</p>
+  <div class="ask">
+    <span class="qlab">Set-up</span>
+    <p>A corporation was formed at the start of Year 1. It records all cash received from issuing shares in one account, Common Stock. It had only the two share transactions below, and its Retained Earnings at the end of Year 2 were $5,000. <strong>Question 8 records transaction A, and Questions 9 to 11 ask what the two transactions add up to.</strong></p>
+  </div>
+  <ol class="txlist">
+    <li><span class="lab">A</span><span>In Year 1, the corporation issued 100 shares of common stock to investors at $200 per share, and the investors paid cash.</span></li>
+    <li><span class="lab">B</span><span>In Year 2, the corporation paid cash to repurchase 20 of those shares from its shareholders at $200 per share, and it holds them as treasury stock.</span></li>
+  </ol>
+</section>
+
+<!-- ==== ACCOUNT BANK ========================================== -->
+<section class="s" data-nav="Account choices (Q8)">
+  <p class="eyebrow">Question 8 &middot; The accounts</p>
+  <div class="ask">
+    <span class="qlab">Set-up</span>
+    <p><strong>Write the number of the account that belongs on each line of the journal entry.</strong> Choose from the ten accounts below; an account may be used more than once, or not at all.</p>
+  </div>
+  <ol class="bank wide">
+    <li><span class="lab">1</span><span>Accounts Payable</span></li>
+    <li><span class="lab">2</span><span>Accounts Receivable</span></li>
+    <li><span class="lab">3</span><span>Cash</span></li>
+    <li><span class="lab">4</span><span>Common Stock</span></li>
+    <li><span class="lab">5</span><span>Deferred Revenue</span></li>
+    <li><span class="lab">6</span><span>Interest Expense</span></li>
+    <li><span class="lab">7</span><span>Notes Payable</span></li>
+    <li><span class="lab">8</span><span>Retained Earnings</span></li>
+    <li><span class="lab">9</span><span>Sales Revenue</span></li>
+    <li><span class="lab">10</span><span>Treasury Stock</span></li>
+  </ol>
+</section>
+
+<div class="txset">
+
+<!-- ==== Q8 ==================================================== -->
+<section class="s">
+  <p class="eyebrow">Q8 &middot; Transaction A &mdash; Shares issued for cash</p>
+  <div class="ask">
+    <span class="qlab">Q8</span>
+    <p><span class="txfull"><strong>Transaction A.</strong> In Year 1, the corporation issued 100 shares of common stock to investors at $200 per share, and the investors paid cash. </span><strong>Record transaction A.</strong></p>
+  </div>
+  <div class="setgrid">
+    <div class="bankwrap repeat">
+      <p class="banktitle">Account choices</p>
+  <ol class="bank repeat">
+    <li><span class="lab">1</span><span>Accounts Payable</span></li>
+    <li><span class="lab">2</span><span>Accounts Receivable</span></li>
+    <li><span class="lab">3</span><span>Cash</span></li>
+    <li><span class="lab">4</span><span>Common Stock</span></li>
+    <li><span class="lab">5</span><span>Deferred Revenue</span></li>
+    <li><span class="lab">6</span><span>Interest Expense</span></li>
+    <li><span class="lab">7</span><span>Notes Payable</span></li>
+    <li><span class="lab">8</span><span>Retained Earnings</span></li>
+    <li><span class="lab">9</span><span>Sales Revenue</span></li>
+    <li><span class="lab">10</span><span>Treasury Stock</span></li>
+  </ol>
+    </div>
+    <div>
+      <div class="je">
+        <table>
+          <thead><tr><th>Account</th><th class="amt">Debit</th><th class="amt">Credit</th></tr></thead>
+          <tbody>
+            <tr><td><span class="bl"><span data-step="1">3. Cash (+A)</span></span></td><td>20,000</td><td></td></tr>
+            <tr><td class="cr"><span class="bl"><span data-step="2">4. Common Stock (+SH)</span></span></td><td></td><td>20,000</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ans" data-step="3"><b>3, then 4.</b> 100 shares &times; $200 = $20,000 of cash comes in. It is capital the shareholders contributed, so all of it goes to Common Stock. Sales Revenue (9) is the trap: selling shares to owners is not selling goods or services to customers.</p>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="tset">
+
+<!-- ==== Q9 ==================================================== -->
+<section class="s">
+  <p class="eyebrow">Q9 &middot; Transaction B &mdash; What the repurchase does to SHE</p>
+  <div class="ask">
+    <span class="qlab">Q9</span>
+    <p><span class="txfull"><strong>Transaction B.</strong> In Year 2, the corporation paid cash to repurchase 20 of those shares from its shareholders at $200 per share, and it holds them as treasury stock. </span><strong>By how much does transaction B decrease the corporation&rsquo;s total shareholders&rsquo; equity?</strong></p>
+  </div>
+  <div class="setgrid">
+    <div class="recap">
+      <p class="banktitle">The two transactions</p>
+      <div class="given">
+        <ul>
+          <li><b>A</b> &mdash; Year 1: issued 100 shares at $200 for cash.</li>
+          <li><b>B</b> &mdash; Year 2: repurchased 20 shares at $200 as treasury stock.</li>
+          <li>Retained Earnings, end of Year 2: $5,000.</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="balq">
+        <p class="blab">Decrease in SHE &mdash; transaction B</p>
+        <p class="line">Amount:
+          $<span class="bl"><span data-step="1">4</span></span><span class="scale">,000</span></p>
+      </div>
+      <p class="ans" data-step="2"><b>$4,000.</b> The corporation pays 20 &times; $200 = $4,000 for its own shares, and that cost becomes Treasury Stock. SHE = Contributed Capital &minus; Treasury Stock + Retained Earnings, so Treasury Stock rising by $4,000 lowers SHE by $4,000; contributed capital and retained earnings do not change.</p>
+      <div class="key" data-step="2"><span class="klab">The point</span>
+        A buyback sends <span class="hlr">cash out</span> and <span class="hlr">lowers SHE</span>: treasury stock is subtracted.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==== Q10 ==================================================== -->
+<section class="s">
+  <p class="eyebrow">Q10 &middot; Shares outstanding</p>
+  <div class="ask">
+    <span class="qlab">Q10</span>
+    <p><strong>How many shares of common stock are outstanding at the end of Year 2?</strong></p>
+  </div>
+  <div class="setgrid">
+    <div class="recap">
+      <p class="banktitle">The two transactions</p>
+      <div class="given">
+        <ul>
+          <li><b>A</b> &mdash; Year 1: issued 100 shares at $200 for cash.</li>
+          <li><b>B</b> &mdash; Year 2: repurchased 20 shares at $200 as treasury stock.</li>
+          <li>Retained Earnings, end of Year 2: $5,000.</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="balq">
+        <p class="blab">Shares outstanding &mdash; end of Year 2</p>
+        <p class="line">Number:
+          <span class="bl"><span data-step="1">80</span></span> <span class="scale">shares</span></p>
+      </div>
+      <p class="ans" data-step="2"><b>80 shares.</b> All 100 shares are still issued, but 20 are held by the corporation as treasury stock: 100 &minus; 20 = 80 are held by shareholders.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==== Q11 ==================================================== -->
+<section class="s">
+  <p class="eyebrow">Q11 &middot; Shareholders&rsquo; equity</p>
+  <div class="ask">
+    <span class="qlab">Q11</span>
+    <p><strong>What is the corporation&rsquo;s total shareholders&rsquo; equity at the end of Year 2?</strong></p>
+  </div>
+  <div class="setgrid">
+    <div class="recap">
+      <p class="banktitle">The two transactions</p>
+      <div class="given">
+        <ul>
+          <li><b>A</b> &mdash; Year 1: issued 100 shares at $200 for cash.</li>
+          <li><b>B</b> &mdash; Year 2: repurchased 20 shares at $200 as treasury stock.</li>
+          <li>Retained Earnings, end of Year 2: $5,000.</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="balq">
+        <p class="blab">Shareholders&rsquo; equity &mdash; end of Year 2</p>
+        <p class="line">Amount:
+          $<span class="bl"><span data-step="1">21</span></span><span class="scale">,000</span></p>
+      </div>
+      <p class="ans" data-step="2"><b>$21,000.</b> Contributed capital $20,000 &minus; Treasury Stock $4,000 + Retained Earnings $5,000 = $21,000. The $16,000 of contributed capital less treasury stock is the capital behind the 80 outstanding shares.</p>
+    </div>
+  </div>
+  <div class="key"><span class="klab">The point</span>
+    <span class="hl">SHE = Contributed Capital &minus; Treasury Stock + Retained Earnings</span>.
+  </div>
+</section>
+</div>
+
+<div id="bar"></div><div id="num"></div>
+</div>
+<div id="hint">click right / &larr; &rarr; / Space &middot; Ctrl+&larr; &rarr; jumps a whole slide &middot; F fullscreen &middot; N hides the rail &middot; K answer key for printing &middot; Ctrl+P two-page handout</div>
+
+<script>
+
+
+const stage = document.getElementById('stage');
+const S = [...document.querySelectorAll('.s')];
+const bar = document.getElementById('bar'), num = document.getElementById('num');
+let i = 0, step = 0;
+
+const maxStep = s => [...s.querySelectorAll('[data-step]')]
+  .reduce((m, el) => Math.max(m, +el.dataset.step || 0), 0);
+
+function paint() {
+  S.forEach((s, k) => s.classList.toggle('on', k === i));
+  S[i].querySelectorAll('[data-step]').forEach(el => el.classList.toggle('on', +el.dataset.step <= step));
+  bar.style.width = ((i + 1) / S.length * 100) + '%';
+  num.textContent = (i + 1) + ' / ' + S.length;
+  location.hash = i + 1;
+}
+function go(n, atEnd) {
+  if (n < 0 || n > S.length - 1) return;          // past either end: leave the slide alone
+  i = n;
+  step = atEnd ? maxStep(S[i]) : 0;
+  paint();
+}
+function next() { if (step < maxStep(S[i])) { step++; paint(); } else go(i + 1, false); }
+function prev() { if (step > 0) { step--; paint(); } else go(i - 1, true); }
+
+function railPad() {
+  if (document.body.classList.contains('norail')) return 0;
+  return parseFloat(getComputedStyle(document.documentElement)
+    .getPropertyValue('--railw')) || 0;
+}
+function fit() {
+  const k = Math.min((innerWidth - railPad()) / 1600, innerHeight / 900);
+  stage.style.transform = `scale(${k})`;
+}
+addEventListener('resize', fit);
+addEventListener('keydown', e => {
+  const k = e.key;
+  if (e.ctrlKey || e.metaKey) {                       // whole-slide jumps
+    if (k === 'ArrowRight' || k === 'ArrowDown') { go(i + 1, false); e.preventDefault(); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp') { go(i - 1, false); e.preventDefault(); }
+    else if (k === 'Home') { go(0, false); e.preventDefault(); }
+    else if (k === 'End') { go(S.length - 1, false); e.preventDefault(); }
+    return;
+  }
+  if (k === 'ArrowRight' || k === 'ArrowDown' || k === ' ' || k === 'PageDown' || k === 'Enter') { next(); e.preventDefault(); }
+  else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') { prev(); e.preventDefault(); }
+  else if (k === 'f' || k === 'F') { document.documentElement.requestFullscreen?.(); }
+  else if (k === 'n' || k === 'N') { document.body.classList.toggle('norail'); fit(); }
+  else if (k === 'k' || k === 'K') { document.documentElement.classList.toggle('showkey'); }
+});
+stage.addEventListener('click', e => { e.clientX < innerWidth * .28 ? prev() : next(); });
+
+/* ---- left navigation rail ---- */
+const railList = document.querySelector('#rail ol');
+S.forEach((s, k) => {
+  const label = s.dataset.nav
+    || s.querySelector('h2')?.textContent
+    || s.querySelector('.eyebrow')?.textContent
+    || s.querySelector('h1')?.textContent
+    || ('Slide ' + (k + 1));
+  const li = document.createElement('li');
+  li.innerHTML = '<span class="rn"></span><span class="rt"></span>';
+  li.querySelector('.rn').textContent = k + 1;
+  li.querySelector('.rt').textContent = label.replace(/\s+/g, ' ').trim();
+  li.addEventListener('click', e => { e.stopPropagation(); go(k, false); });
+  railList.appendChild(li);
+});
+const railItems = [...railList.children];
+const basePaint = paint;
+paint = function () {
+  basePaint();
+  railItems.forEach((li, k) => li.classList.toggle('cur', k === i));
+  const cur = railItems[i];
+  if (cur) cur.scrollIntoView({ block: 'nearest' });
+};
+if (innerWidth < 1150) document.body.classList.add('norail');
+
+fit();
+go(Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1), false);
+</script>
+</body></html>
