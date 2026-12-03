@@ -4,7 +4,7 @@
 Usage (from the repo root): python _tools/acc250_case/gen_why_accounting.py
 Writes assets/ACC250/Why-Accounting-Matters.html (Beamer look, 4:3).
 CSS and navigation come from gen_berkshire_slides.py; helpers from _tools/letters/slide_content.py.
-Topics follow the handouts: Ch9 SLM vs. DDM, Ch8 % of credit sales, Ch11 treasury stock and EPS.
+Topics follow the handouts: Ch7 FIFO vs. LIFO, Ch9 SLM vs. DDM, Ch8 % of credit sales, Ch11 treasury stock and EPS.
 """
 import os, re, sys
 
@@ -60,21 +60,19 @@ slides.append(('', 'Same Economics, Different Numbers', UL(
     '<b>Economic substance</b>: what really happened (cash paid, goods sold, customers who will not pay).',
     '<b>Accounting numbers</b> = economic substance + <b>methods</b> and <b>estimates</b> chosen by managers.',
     'Two firms with the <span class="hl">same</span> business can report <span class="hl">different</span> net income, assets and EPS.')
-    + '<p class="lead"><b>Today: three examples from this semester</b></p>'
-    + OL('Depreciation method (Ch9)', 'Bad debt estimates (Ch8)', 'EPS and stock buybacks (Ch11)')
+    + '<p class="lead"><b>Today: four examples from this semester</b></p>'
+    + OL('Inventory cost flow: FIFO vs. LIFO (Ch7)', 'Bad debt estimates (Ch8)', 'Depreciation method (Ch9)', 'EPS and stock buybacks (Ch11)')
     + '<p class="note">All examples use made-up numbers.</p>'))
 
-slides.append(('', '1. Depreciation Method: SLM vs. DDM',
-    EX('Firm A and Firm B each buy the same equipment on Jan 1: cost $40K, residual value $4K, useful life 4 years. '
-       'Each earns $30K a year before depreciation. A uses <b>SLM</b>; B uses <b>DDM</b>.')
-    + TB(['Year', 'A: DepExp', 'B: DepExp', 'A: Net income', 'B: Net income'],
-         [['1', '$9,000', '$20,000', '$21,000', '$10,000'],
-          ['2', '9,000', '10,000', '21,000', '20,000'],
-          ['3', '9,000', '5,000', '21,000', '25,000'],
-          ['4', '9,000', '1,000', '21,000', '29,000'],
-          ['Total', '$36,000', '$36,000', '$84,000', '$84,000']], hl={0: 'pink', 4: 'yel'})
-    + UL('Year 1: Firm A looks <b>twice</b> as profitable. Same equipment, same $40K of cash paid.',
-         'Over 4 years the totals are the <span class="hl">same</span>: only the <b>timing</b> differs.')))
+slides.append(('', '1. Inventory Cost Flow: FIFO vs. LIFO',
+    EX('Firm A and Firm B have the same inventory: Beg. Inv. 10 units @ $7; purchases 30 units @ $8 and 10 units @ $10. '
+       'Each sells 35 units at $20 and has $320 of other expenses. A uses <b>FIFO</b>; B uses <b>LIFO</b>.')
+    + TB(['', 'Firm A: FIFO', 'Firm B: LIFO'],
+         [['Sales Rev', '$700', '$700'], ['CGS', '(270)', '(300)'], ['Gross profit', '430', '400'],
+          ['Other expenses', '(320)', '(320)'], ['Net income', '$110', '$80'], ['Ending inventory (B/S)', '$140', '$110']],
+         hl={4: 'yel', 5: 'pink'})
+    + UL('Same units bought, same units sold, same cash: only the <b>cost flow assumption</b> differs.',
+         'Prices rising &rarr; LIFO puts the newest, most expensive units in CGS &rarr; lower net income.')))
 
 slides.append(('', '2. Bad Debt Estimates: Recording BDE',
     EX('Firm A and Firm B each make $100,000 of credit sales in Year 1 to the same kind of customers. '
@@ -93,7 +91,19 @@ slides.append(('', '2. Bad Debt Estimates: Effect on the Statements',
          [['Gross A/R', '$40,000', '$40,000'], ['Less: ADA', '(2,000)', '(5,000)'], ['Net A/R', '$38,000', '$35,000']], hl={2: 'pink'})
     + UL('A 3-point change in one estimate makes Firm A&rsquo;s net income <b>60% higher</b>.')))
 
-slides.append(('', '3. EPS and Stock Buybacks',
+slides.append(('', '3. Depreciation Method: SLM vs. DDM',
+    EX('Firm A and Firm B each buy the same equipment on Jan 1: cost $40K, residual value $4K, useful life 4 years. '
+       'Each earns $30K a year before depreciation. A uses <b>SLM</b>; B uses <b>DDM</b>.')
+    + TB(['Year', 'A: DepExp', 'B: DepExp', 'A: Net income', 'B: Net income'],
+         [['1', '$9,000', '$20,000', '$21,000', '$10,000'],
+          ['2', '9,000', '10,000', '21,000', '20,000'],
+          ['3', '9,000', '5,000', '21,000', '25,000'],
+          ['4', '9,000', '1,000', '21,000', '29,000'],
+          ['Total', '$36,000', '$36,000', '$84,000', '$84,000']], hl={0: 'pink', 4: 'yel'})
+    + UL('Year 1: Firm A looks <b>twice</b> as profitable. Same equipment, same $40K of cash paid.',
+         'Over 4 years the totals are the <span class="hl">same</span>: only the <b>timing</b> differs.')))
+
+slides.append(('', '4. EPS and Stock Buybacks',
     EX('Net income is $100K in both Year 1 and Year 2. The firm has 50K shares outstanding and, on Jan 1 of Year 2, '
        'buys back 10K shares at $20 per share.')
     + JE(('Jan 1:', [('Treasury Stock (+xSE, ' + M + 'SE)', '200K', None), ('Cash (' + M + 'A)', None, '200K')]))
@@ -105,7 +115,7 @@ slides.append(('', '3. EPS and Stock Buybacks',
 slides.append(('', 'How to Read Accounting Numbers', OL(
     '<b>Find the methods and estimates.</b> The notes (&ldquo;Summary of significant accounting policies&rdquo;) tell you which ones the firm uses.',
     '<b>Compare like with like.</b> Before comparing two firms, check that they use the same methods, or adjust.',
-    '<b>Check the cash.</b> The depreciation method and the BDE estimate do not change cash.',
+    '<b>Check the cash.</b> The inventory method, the depreciation method and the BDE estimate do not change the cash paid or collected.',
     '<b>Look behind per-share numbers.</b> Is EPS growing because net income grew, or because shares shrank?')
     + '<p class="lead">Accounting numbers are where the analysis <b>starts</b>, not where it ends.</p>'))
 
