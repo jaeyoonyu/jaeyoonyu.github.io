@@ -34,7 +34,7 @@ Materials being tested before they move to a course page.
 | Accounting in the News: Anthropic's S-1 (IPO filing) | Overview | <a href="/assets/ACC250/Anthropic-S1.html?v=e110deba" target="_blank">Slides</a> | [PDF](/assets/ACC250/Anthropic-S1-Worksheet.pdf?v=8cd70999) | [PDF](/assets/ACC250/Anthropic-S1-Worksheet-Key.pdf?v=97c43015) |
 | Accounting in the News: Berkshire Buybacks | Ch11 | <a href="/assets/ACC250/Berkshire-Buyback.html?v=46fc1ef2" target="_blank">Slides</a> | — | — |
 | Reading: Stock Buybacks, Shares Outstanding and EPS (4 pages: Part 1 reading, Part 2 illustration) | Ch11 | — | [PDF](/assets/ACC250/Ch11-Buyback-Reading.pdf?v=8d2e6441) | — |
-| Last Lecture: Why Accounting Matters (FIFO vs. LIFO, bad debt estimates, depreciation method, EPS and buybacks) | Ch7, 8, 9, 11 | <a href="/assets/ACC250/Why-Accounting-Matters.html?v=4bf9a471" target="_blank">Slides</a> · [PDF](/assets/ACC250/Why-Accounting-Matters.pdf?v=434dc26d) | — | — |
+| Last Lecture: Why Accounting Matters (FIFO vs. LIFO, bad debt estimates, depreciation method, EPS and buybacks) | Ch7, 8, 9, 11 | <a href="/assets/ACC250/Why-Accounting-Matters.html?v=e5d1e758" target="_blank">Slides</a> · [PDF](/assets/ACC250/Why-Accounting-Matters.pdf?v=434dc26d) | — | — |
 
 </div>
 
