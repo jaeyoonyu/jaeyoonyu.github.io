@@ -4,7 +4,7 @@ name: Build Capital Markets page
 # and commits it when it changed. Runs when the builder changes, every Friday after the US close
 # (new filings, prices), or by hand (Actions > Build Capital Markets page > Run workflow).
 #
-# Needs the repository secret SEC_USER_AGENT: your name and email, e.g. "Jane Doe jane@example.edu".
+# Needs the repository secret SEC_USER_AGENT (without it the run is skipped): your name and email, e.g. "Jane Doe jane@example.edu".
 # The SEC requires automated clients to identify themselves and throttles those that do not.
 # A filing's own files never change, so they are cached between runs; filing lists, XBRL facts and
 # prices are fetched again each run (--update).
@@ -32,32 +32,41 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check the SEC contact secret
+        id: ua
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: |
+          # Without it, the page committed to the repository stays as it is.
           if [ -z "$SEC_USER_AGENT" ]; then
-            echo "::error::Add the repository secret SEC_USER_AGENT (your name and email) under Settings > Secrets and variables > Actions, then run this workflow again."
-            exit 1
+            echo "::notice::Skipped: add the repository secret SEC_USER_AGENT (your name and email) under Settings > Secrets and variables > Actions to rebuild the page here."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-python@v5
+        if: steps.ua.outputs.ok == 'true'
         with:
           python-version: "3.12"
       - run: pip install --quiet lxml
+        if: steps.ua.outputs.ok == 'true'
       - uses: actions/cache/restore@v4
+        if: steps.ua.outputs.ok == 'true'
         with:
           path: _code/capital_markets/cache
           key: capital-markets-${{ github.run_id }}
           restore-keys: capital-markets-
       - name: Build the page
+        if: steps.ua.outputs.ok == 'true'
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python _code/capital_markets/build.py --update
       - uses: actions/cache/save@v4
-        if: always()
+        if: always() && steps.ua.outputs.ok == 'true'
         with:
           path: _code/capital_markets/cache
           key: capital-markets-${{ github.run_id }}
       - name: Commit if the page changed
+        if: steps.ua.outputs.ok == 'true'
         run: |
           if git diff --quiet -- capital-markets/index.html; then echo "No changes"; exit 0; fi
           git config user.name "github-actions[bot]"

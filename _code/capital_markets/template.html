@@ -446,11 +446,18 @@ function renderCompany() {
     const temp = (liab.temp || []).some(v => v);
     marks.push(`* ${c.name} does not report a total liabilities line. Computed as total liabilities and equity minus total equity${temp ? ' minus redeemable noncontrolling interest (temporary equity)' : ''}.`);
   }
+  // a 10-K filed before a later stock split reports per-share amounts on the old share count
+  const splitAfter = t => (c.prices ? c.prices.splits : []).filter(sp => sp.date > t.filed);
+  const preSplit = c.tenks.map(t => splitAfter(t).length > 0);
+  if (preSplit.some(Boolean)) {
+    const sp = splitAfter(c.tenks[preSplit.lastIndexOf(true)])[0];
+    marks.push(`† Before the ${sp.text.replace(':', '-for-')} stock split of ${fmtLong(sp.date)}: per-share amounts in this 10-K are on the old share count. Divide by ${sp.ratio} to compare with later years.`);
+  }
   const head = `<tr><th></th>${c.tenks.map((t, i) => `<th class="${i === 0 ? 'latest' : ''}"><a href="${t.url}" target="_blank" rel="noopener" title="Open this 10-K (inline XBRL viewer)">Fiscal ${t.fy}</a><span class="d">${fmtDate(t.end)}</span></th>`).join('')}<th>Change<span class="d">${c.tenks[0].fy} vs. ${c.tenks[1].fy}</span></th></tr>`;
   const body = groups.map(g => `<tbody><tr class="grp"><td colspan="${n + 2}">${g.name}</td></tr>` + g.rows.map(r => {
     const star = r.computed.some(Boolean) ? '*' : '';
-    const cells = r.values.map((v, i) => `<td class="n${i === 0 ? ' latest' : ''}" title="${esc(r.concepts[i] || 'Not tagged')}">${r.unit === 'USD/shares' ? fmtEps(v) : fmtMil(v)}</td>`).join('');
-    return `<tr class="row"><td>${esc(r.label)}${star}</td>${cells}<td class="n chg">${pct(r.values[0], r.values[1])}</td></tr>`;
+    const cells = r.values.map((v, i) => `<td class="n${i === 0 ? ' latest' : ''}" title="${esc(r.concepts[i] || 'Not tagged')}">${r.unit === 'USD/shares' ? fmtEps(v) + (preSplit[i] && v != null ? '†' : '') : fmtMil(v)}</td>`).join('');
+    return `<tr class="row"><td>${esc(r.label)}${star}</td>${cells}<td class="n chg">${r.unit === 'USD/shares' && preSplit[1] !== preSplit[0] ? '—' : pct(r.values[0], r.values[1])}</td></tr>`;
   }).join('') + '</tbody>').join('');
 
   $('#view').innerHTML = `
@@ -537,7 +544,7 @@ function renderStatements() {
   const prefix = c.ticker.toLowerCase();
   let main;
   if (!st) {
-    main = `<p class="empty">This statement has not been fetched from EDGAR yet. Run the build script with SEC access to add it.</p>`;
+    main = `<p class="empty">This statement is not loaded on this page yet. Read it in the <a href="${tk.url}" target="_blank" rel="noopener">fiscal ${tk.fy} 10-K on EDGAR ↗</a>.</p>`;
   } else {
     // column header rows
     const groups = [];
@@ -621,7 +628,7 @@ function renderElement(c, st) {
 // ------------------------------------------------------------------ segment revenue
 function segmentSection(c) {
   const g = c.segments;
-  if (!g) return `<section><h3>Revenue by segment</h3><p class="empty">Segment data for ${esc(c.name)} has not been fetched from EDGAR yet.</p></section>`;
+  if (!g) return `<section><h3>Revenue by segment</h3><p class="empty">Segment revenue for ${esc(c.name)} is not loaded on this page yet. It is in the segment note of the <a href="${c.tenks[0].url}" target="_blank" rel="noopener">fiscal ${c.tenks[0].fy} 10-K ↗</a>.</p></section>`;
   const k = c.tenks[0];
   const n = g.ends.length;
   const tot = g.totals;
@@ -678,11 +685,13 @@ function marketSection(c) {
     <p class="more">What analysts expected: <a href="https://finance.yahoo.com/quote/${c.ticker}/analysis/" target="_blank" rel="noopener">${c.ticker} analyst estimates on Yahoo Finance ↗</a> (consensus revenue and EPS, recent quarters' surprises). This page shows actual results only.</p>
   </section>
   <section>
-    <h3>Shares outstanding</h3>
+    <h3>${c.sharesBasis === 'wavg' ? 'Shares outstanding (weighted average)' : 'Shares outstanding'}</h3>
     <p class="lede" id="sh-lede"></p>
     <div class="controls" style="margin-top:0">${c.prices.splits.length ? `<label class="check"><input type="checkbox" id="sh-adj" checked> Adjust for stock splits</label>` : ''}</div>
     <figure><svg id="sh" role="img" aria-label="${esc(c.name)} shares outstanding over five years"></svg>
-    <figcaption>Shares outstanding as stated on the cover page of each 10-K and 10-Q (XBRL element <code>dei:EntityCommonStockSharesOutstanding</code>), as of a date shortly before the filing.</figcaption></figure>
+    <figcaption>${c.sharesBasis === 'wavg'
+      ? `${esc(c.name)} reports its cover-page share count by class, which the SEC's XBRL data does not total. The chart shows each quarter's weighted-average basic shares instead (<code>us-gaap:WeightedAverageNumberOfSharesOutstandingBasic</code>), dated at the quarter end.`
+      : `Shares outstanding as stated on the cover page of each 10-K and 10-Q (XBRL element <code>dei:EntityCommonStockSharesOutstanding</code>), as of a date shortly before the filing.`}</figcaption></figure>
   </section>`;
 }
 
