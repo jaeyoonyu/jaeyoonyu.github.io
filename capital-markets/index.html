@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capital Markets: Public Companies in Their SEC Filings</title>
+<meta name="description" content="Company profiles, key financials and fiscal calendars from SEC EDGAR XBRL data, for ACC250 and ACC531 at Central Michigan University.">
+<style>
+:root {
+  --ink: #1a1a1a;
+  --ink2: #555;
+  --ink3: #8a8a8a;
+  --rule: #d9d9d9;
+  --hair: #ececec;
+  --accent: #3333b3;
+  --accent-dark: #1f1f7a;
+  --accent-light: #d5d5f0;
+  --bg: #fff;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.page { max-width: 1040px; margin: 0 auto; padding: 32px 24px 64px; }
+
+header h1 { font-size: 1.75rem; font-weight: 700; margin: 0; letter-spacing: -.01em; }
+header p { margin: 4px 0 0; color: var(--ink2); font-size: .95rem; }
+
+nav.companies { display: flex; gap: 4px; margin: 28px 0 0; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+nav.companies button { font: inherit; background: none; border: 0; border-bottom: 2px solid transparent;
+  margin-bottom: -1px; padding: 8px 14px 10px; cursor: pointer; color: var(--ink2); }
+nav.companies button:hover { color: var(--ink); }
+nav.companies button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+nav.companies .tk { font-size: .8rem; color: var(--ink3); margin-left: 6px; font-weight: 400; }
+
+section { margin-top: 40px; }
+h2 { font-size: 1.3rem; margin: 0 0 4px; font-weight: 700; }
+h3 { font-size: 1.1rem; margin: 0 0 2px; font-weight: 700; }
+.lede { color: var(--ink2); margin: 0 0 16px; font-size: .95rem; max-width: 760px; }
+
+.co-head { margin-top: 28px; }
+.co-head .legal { color: var(--ink2); font-size: .95rem; }
+
+dl.profile { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; margin: 16px 0 0; }
+dl.profile div { display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--hair); }
+dl.profile dt { color: var(--ink2); font-size: .9rem; }
+dl.profile dd { margin: 0; font-size: .95rem; }
+dl.profile dd .sub { color: var(--ink3); font-size: .85rem; }
+dl.profile div.key dd { font-weight: 600; }
+
+.tablewrap { overflow-x: auto; }
+table.fin { border-collapse: collapse; font-size: .95rem; margin-top: 8px; }
+table.fin th, table.fin td { white-space: nowrap; padding: 5px 14px; }
+table.fin thead tr:first-child th { border-top: 1.5px solid var(--ink); }
+table.fin thead tr:last-child th { border-bottom: 1px solid var(--ink); }
+table.fin tbody:last-of-type tr:last-child td { border-bottom: 1.5px solid var(--ink); }
+table.fin th { font-weight: 600; text-align: right; vertical-align: bottom; }
+table.fin th:first-child, table.fin td:first-child { text-align: left; padding-left: 0; }
+table.fin th .d { display: block; font-weight: 400; font-size: .8rem; color: var(--ink2); }
+table.fin td.n { text-align: right; font-variant-numeric: tabular-nums; }
+table.fin td.chg { color: var(--ink2); }
+table.fin tr.grp td { font-weight: 600; padding-top: 12px; color: var(--ink); }
+table.fin tr.row td:first-child { padding-left: 16px; }
+table.fin .latest { background: #f6f6fc; }
+table.fin td[title] { cursor: help; }
+.unit { color: var(--ink2); font-size: .85rem; margin: 0; }
+
+.notes { margin-top: 14px; max-width: 760px; font-size: .85rem; }
+.notes::before { content: ''; display: block; width: 160px; border-top: 1px solid var(--ink); margin-bottom: 6px; }
+.notes p { margin: 2px 0; }
+
+figure { margin: 8px 0 0; }
+figure svg { width: 100%; height: auto; display: block; overflow: visible; }
+figcaption { font-size: .85rem; color: var(--ink2); margin-top: 6px; }
+svg text { font-family: inherit; fill: var(--ink); }
+svg .t2 { fill: var(--ink2); }
+svg .t3 { fill: var(--ink3); }
+svg .hit { cursor: default; }
+svg .hit:focus { outline: none; }
+svg .hit:focus-visible .mk { stroke: var(--ink); }
+svg .rowlink { cursor: pointer; }
+svg .rowlink:hover text.rl { fill: var(--accent); }
+
+table.cal { border-collapse: collapse; font-size: .9rem; margin-top: 16px; }
+table.cal th, table.cal td { white-space: nowrap; padding: 4px 14px; text-align: left; }
+table.cal th:first-child, table.cal td:first-child { padding-left: 0; }
+table.cal thead th { border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--ink); font-weight: 600; }
+table.cal tbody tr:last-child td { border-bottom: 1.5px solid var(--ink); }
+table.cal td.n { text-align: right; font-variant-numeric: tabular-nums; }
+table.cal th.n { text-align: right; }
+table.cal tr.fyend td { font-weight: 600; }
+table.cal tr.exp td { color: var(--ink3); }
+table.cal tr.sep td { border-top: 1px solid var(--rule); }
+
+details.table { margin-top: 10px; }
+details.table summary { cursor: pointer; color: var(--accent); font-size: .9rem; }
+
+.tip { position: fixed; pointer-events: none; z-index: 10; background: #fff; color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; font-size: .85rem; line-height: 1.4;
+  box-shadow: 0 2px 10px rgba(0,0,0,.08); max-width: 300px; display: none; }
+.tip b { font-weight: 600; }
+
+footer { margin-top: 56px; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--ink2); font-size: .85rem; }
+
+@media (max-width: 760px) {
+  .page { padding: 20px 14px 48px; }
+  dl.profile { grid-template-columns: 1fr; }
+  dl.profile div { grid-template-columns: 140px 1fr; }
+}
+@media print {
+  nav.companies, details.table summary { display: none; }
+  details.table > * { display: block; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Capital Markets</h1>
+    <p>Public companies through their SEC filings · ACC250 and ACC531 · Jaeyoon Yu, Central Michigan University</p>
+  </header>
+
+  <nav class="companies" id="companies" role="tablist" aria-label="Company"></nav>
+
+  <div id="view"></div>
+
+  <section id="compare">
+    <h2>Fiscal years compared</h2>
+    <p class="lede">Companies choose their own fiscal year. The same calendar year holds a different set of quarter ends, and a different fiscal year end, for each of them. Click a row to open that company.</p>
+    <figure>
+      <svg id="cmp" role="img"></svg>
+      <figcaption id="cmp-cap"></figcaption>
+    </figure>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+const DATA = {"built":"2026-12-15","companies":[{"ticker":"WMT","name":"Walmart","legalName":"Walmart Inc.","cik":104169,"exchange":"Nasdaq","sic":"5331","sicDesc":"Retail-Variety Stores","state":"DE","hq":"Bentonville, AR","filer":"Large accelerated filer","fye":"January 31","shares":{"val":7972402501,"asof":"2026-03-11"},"float":{"val":391703475732,"asof":"2025-07-31"},"edgar":"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000104169&type=10-K","tenks":[{"fy":2026,"end":"2026-01-31","filed":"2026-03-13","accn":"0000104169-26-000055","url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/104169/000010416926000055/wmt-20260131.htm"},{"fy":2025,"end":"2025-01-31","filed":"2025-03-14","accn":"0000104169-25-000021","url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/104169/000010416925000021/wmt-20250131.htm"},{"fy":2024,"end":"2024-01-31","filed":"2024-03-15","accn":"0000104169-24-000056","url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/104169/000010416924000056/wmt-20240131.htm"}],"financials":[{"key":"revenue","label":"Total revenues","group":"Income statement","unit":"USD","values":[713163000000,680985000000,648125000000],"concepts":["us-gaap:Revenues","us-gaap:Revenues","us-gaap:Revenues"],"computed":[false,false,false]},{"key":"opinc","label":"Operating income","group":"Income statement","unit":"USD","values":[29825000000,29348000000,27012000000],"concepts":["us-gaap:OperatingIncomeLoss","us-gaap:OperatingIncomeLoss","us-gaap:OperatingIncomeLoss"],"computed":[false,false,false]},{"key":"ni","label":"Net income attributable to Walmart","group":"Income statement","unit":"USD","values":[21893000000,19436000000,15511000000],"concepts":["us-gaap:NetIncomeLoss","us-gaap:NetIncomeLoss","us-gaap:NetIncomeLoss"],"computed":[false,false,false]},{"key":"eps","label":"Diluted earnings per share","group":"Income statement","unit":"USD/shares","values":[2.73,2.41,1.91],"concepts":["us-gaap:EarningsPerShareDiluted","us-gaap:EarningsPerShareDiluted","us-gaap:EarningsPerShareDiluted"],"computed":[false,false,false]},{"key":"assets","label":"Total assets","group":"Balance sheet","unit":"USD","values":[284668000000,260823000000,252399000000],"concepts":["us-gaap:Assets","us-gaap:Assets","us-gaap:Assets"],"computed":[false,false,false]},{"key":"liab","label":"Total liabilities","group":"Balance sheet","unit":"USD","values":[178488000000,163131000000,161828000000],"concepts":["Computed: us-gaap:LiabilitiesAndStockholdersEquity \u2212 total equity \u2212 temporary equity","Computed: us-gaap:LiabilitiesAndStockholdersEquity \u2212 total equity \u2212 temporary equity","Computed: us-gaap:LiabilitiesAndStockholdersEquity \u2212 total equity \u2212 temporary equity"],"computed":[true,true,true],"temp":[293000000,271000000,222000000]},{"key":"equity","label":"Total equity","group":"Balance sheet","unit":"USD","values":[105887000000,97421000000,90349000000],"concepts":["us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest","us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest","us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],"computed":[false,false,false]},{"key":"cfo","label":"Net cash from operating activities","group":"Cash flows","unit":"USD","values":[41565000000,36443000000,35726000000],"concepts":["us-gaap:NetCashProvidedByUsedInOperatingActivities","us-gaap:NetCashProvidedByUsedInOperatingActivities","us-gaap:NetCashProvidedByUsedInOperatingActivities"],"computed":[false,false,false]},{"key":"capex","label":"Capital expenditures","group":"Cash flows","unit":"USD","values":[26642000000,23783000000,20606000000],"concepts":["us-gaap:PaymentsToAcquirePropertyPlantAndEquipment","us-gaap:PaymentsToAcquirePropertyPlantAndEquipment","us-gaap:PaymentsToAcquirePropertyPlantAndEquipment"],"computed":[false,false,false]}],"calendar":{"weekly":false,"years":[{"fy":2026,"start":"2025-02-01","end":"2026-01-31","days":365,"complete":true,"quarters":[{"form":"10-Q","end":"2025-04-30","filed":"2025-06-06","accn":"0000104169-25-000090","doc":"wmt-20250430.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/104169/000010416925000090/wmt-20250430.htm","q":"Q1","start":"2025-02-01","days":89,"lag":37},{"form":"10-Q","end":"2025-07-31","filed":"2025-08-29","accn":"0000104169-25-000137","doc":"wmt-20250731.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/104169/000010416925000137/wmt-20250731.htm","q":"Q2","start":"2025-05-01","days":92,"lag":29},{"form":"10-Q","end":"2025-10-31","filed":"2025-12-03","accn":"0000104169-25-000191","doc":"wmt-20251031.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/104169/000010416925000191/wmt-20251031.htm","q":"Q3","start":"2025-08-01","days":92,"lag":33},{"form":"10-K","end":"2026-01-31","filed":"2026-03-13","accn":"0000104169-26-000055","doc":"wmt-20260131.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/104169/000010416926000055/wmt-20260131.htm","q":"Q4","start":"2025-11-01","days":92,"lag":41}]},{"fy":2027,"start":"2026-02-01","end":"2027-01-31","days":365,"complete":false,"quarters":[{"form":"10-Q","end":"2026-04-30","filed":"2026-05-29","accn":"0000104169-26-000102","doc":"wmt-20260430.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/104169/000010416926000102/wmt-20260430.htm","q":"Q1","start":"2026-02-01","days":89,"lag":29},{"form":"10-Q","end":"2026-07-31","filed":"2026-08-28","accn":"0000104169-26-000154","doc":"wmt-20260731.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/104169/000010416926000154/wmt-20260731.htm","q":"Q2","start":"2026-05-01","days":92,"lag":28},{"form":"10-Q","end":"2026-10-31","filed":"2026-11-30","accn":"0000104169-26-000174","doc":"wmt-20261031.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/104169/000010416926000174/wmt-20261031.htm","q":"Q3","start":"2026-08-01","days":92,"lag":30},{"form":"10-K","end":"2027-01-31","expected":true,"q":"Q4","start":"2026-11-01","days":92}]}],"pastYearEnds":["2026-01-31","2025-01-31","2024-01-31"]}},{"ticker":"COST","name":"Costco","legalName":"COSTCO WHOLESALE CORP /NEW","cik":909832,"exchange":"Nasdaq","sic":"5331","sicDesc":"Retail-Variety Stores","state":"WA","hq":"Issaquah, WA","filer":"Large accelerated filer","fye":"52/53-week year ending on a Sunday near the end of August","shares":{"val":443129349,"asof":"2026-09-29"},"float":{"val":451600000000,"asof":"2026-02-15"},"edgar":"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000909832&type=10-K","tenks":[{"fy":2026,"end":"2026-08-30","filed":"2026-10-07","accn":"0000909832-26-000093","url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/909832/000090983226000093/cost-20260830.htm"},{"fy":2025,"end":"2025-08-31","filed":"2025-10-08","accn":"0000909832-25-000101","url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/909832/000090983225000101/cost-20250831.htm"},{"fy":2024,"end":"2024-09-01","filed":"2024-10-09","accn":"0000909832-24-000049","url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/909832/000090983224000049/cost-20240901.htm"}],"financials":[{"key":"revenue","label":"Total revenues","group":"Income statement","unit":"USD","values":[303154000000,275235000000,254453000000],"concepts":["us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax","us-gaap:Revenues","us-gaap:Revenues"],"computed":[false,false,false]},{"key":"opinc","label":"Operating income","group":"Income statement","unit":"USD","values":[11685000000,10383000000,9285000000],"concepts":["us-gaap:OperatingIncomeLoss","us-gaap:OperatingIncomeLoss","us-gaap:OperatingIncomeLoss"],"computed":[false,false,false]},{"key":"ni","label":"Net income attributable to Costco","group":"Income statement","unit":"USD","values":[9226000000,8099000000,7367000000],"concepts":["us-gaap:NetIncomeLoss","us-gaap:NetIncomeLoss","us-gaap:NetIncomeLoss"],"computed":[false,false,false]},{"key":"eps","label":"Diluted earnings per share","group":"Income statement","unit":"USD/shares","values":[20.76,18.21,16.56],"concepts":["us-gaap:EarningsPerShareDiluted","us-gaap:EarningsPerShareDiluted","us-gaap:EarningsPerShareDiluted"],"computed":[false,false,false]},{"key":"assets","label":"Total assets","group":"Balance sheet","unit":"USD","values":[89045000000,77099000000,69831000000],"concepts":["us-gaap:Assets","us-gaap:Assets","us-gaap:Assets"],"computed":[false,false,false]},{"key":"liab","label":"Total liabilities","group":"Balance sheet","unit":"USD","values":[53242000000,47935000000,46209000000],"concepts":["us-gaap:Liabilities","us-gaap:Liabilities","us-gaap:Liabilities"],"computed":[false,false,false]},{"key":"equity","label":"Total equity","group":"Balance sheet","unit":"USD","values":[35803000000,29164000000,23622000000],"concepts":["us-gaap:StockholdersEquity","us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest","us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],"computed":[false,false,false]},{"key":"cfo","label":"Net cash from operating activities","group":"Cash flows","unit":"USD","values":[15817000000,13335000000,11339000000],"concepts":["us-gaap:NetCashProvidedByUsedInOperatingActivities","us-gaap:NetCashProvidedByUsedInOperatingActivities","us-gaap:NetCashProvidedByUsedInOperatingActivities"],"computed":[false,false,false]},{"key":"capex","label":"Capital expenditures","group":"Cash flows","unit":"USD","values":[6435000000,5498000000,4710000000],"concepts":["us-gaap:PaymentsToAcquirePropertyPlantAndEquipment","us-gaap:PaymentsToAcquirePropertyPlantAndEquipment","us-gaap:PaymentsToAcquirePropertyPlantAndEquipment"],"computed":[false,false,false]}],"calendar":{"weekly":true,"years":[{"fy":2026,"start":"2025-09-01","end":"2026-08-30","days":364,"complete":true,"quarters":[{"form":"10-Q","end":"2025-11-23","filed":"2025-12-17","accn":"0000909832-25-000169","doc":"cost-20251123.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/909832/000090983225000169/cost-20251123.htm","q":"Q1","start":"2025-09-01","days":84,"lag":24},{"form":"10-Q","end":"2026-02-15","filed":"2026-03-11","accn":"0000909832-26-000029","doc":"cost-20260215.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/909832/000090983226000029/cost-20260215.htm","q":"Q2","start":"2025-11-24","days":84,"lag":24},{"form":"10-Q","end":"2026-05-10","filed":"2026-06-03","accn":"0000909832-26-000051","doc":"cost-20260510.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/909832/000090983226000051/cost-20260510.htm","q":"Q3","start":"2026-02-16","days":84,"lag":24},{"form":"10-K","end":"2026-08-30","filed":"2026-10-07","accn":"0000909832-26-000093","doc":"cost-20260830.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/909832/000090983226000093/cost-20260830.htm","q":"Q4","start":"2026-05-11","days":112,"lag":38}]},{"fy":2027,"start":"2026-08-31","end":"2027-08-29","days":364,"complete":false,"quarters":[{"form":"10-Q","end":"2026-11-22","expected":true,"q":"Q1","start":"2026-08-31","days":84},{"form":"10-Q","end":"2027-02-14","expected":true,"q":"Q2","start":"2026-11-23","days":84},{"form":"10-Q","end":"2027-05-09","expected":true,"q":"Q3","start":"2027-02-15","days":84},{"form":"10-K","end":"2027-08-29","expected":true,"q":"Q4","start":"2027-05-10","days":112}]}],"pastYearEnds":["2026-08-30","2025-08-31","2024-09-01","2023-09-03"]}},{"ticker":"ORCL","name":"Oracle","legalName":"ORACLE CORP","cik":1341439,"exchange":"NYSE","sic":"7372","sicDesc":"Services-Prepackaged Software","state":"","hq":"Austin, TX","filer":"Large accelerated filer","fye":"May 31","shares":{"val":2880471000,"asof":"2026-06-12"},"float":{"val":346760150000,"asof":"2026-05-31"},"edgar":"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001341439&type=10-K","tenks":[{"fy":2026,"end":"2026-05-31","filed":"2026-06-22","accn":"0001193125-26-277521","url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm"},{"fy":2025,"end":"2025-05-31","filed":"2025-06-18","accn":"0000950170-25-087926","url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm"},{"fy":2024,"end":"2024-05-31","filed":"2024-06-20","accn":"0000950170-24-075605","url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/1341439/000095017024075605/orcl-20240531.htm"}],"financials":[{"key":"revenue","label":"Total revenues","group":"Income statement","unit":"USD","values":[67357000000,57399000000,52961000000],"concepts":["us-gaap:Revenues","us-gaap:Revenues","us-gaap:Revenues"],"computed":[false,false,false]},{"key":"opinc","label":"Operating income","group":"Income statement","unit":"USD","values":[20606000000,17678000000,15353000000],"concepts":["us-gaap:OperatingIncomeLoss","us-gaap:OperatingIncomeLoss","us-gaap:OperatingIncomeLoss"],"computed":[false,false,false]},{"key":"ni","label":"Net income attributable to Oracle","group":"Income statement","unit":"USD","values":[17087000000,12443000000,10467000000],"concepts":["us-gaap:NetIncomeLoss","us-gaap:NetIncomeLoss","us-gaap:NetIncomeLoss"],"computed":[false,false,false]},{"key":"eps","label":"Diluted earnings per share","group":"Income statement","unit":"USD/shares","values":[5.83,4.34,3.71],"concepts":["us-gaap:EarningsPerShareDiluted","us-gaap:EarningsPerShareDiluted","us-gaap:EarningsPerShareDiluted"],"computed":[false,false,false]},{"key":"assets","label":"Total assets","group":"Balance sheet","unit":"USD","values":[261759000000,168361000000,140976000000],"concepts":["us-gaap:Assets","us-gaap:Assets","us-gaap:Assets"],"computed":[false,false,false]},{"key":"liab","label":"Total liabilities","group":"Balance sheet","unit":"USD","values":[218703000000,147392000000,131737000000],"concepts":["Computed: us-gaap:LiabilitiesAndStockholdersEquity \u2212 total equity","Computed: us-gaap:LiabilitiesAndStockholdersEquity \u2212 total equity","Computed: us-gaap:LiabilitiesAndStockholdersEquity \u2212 total equity"],"computed":[true,true,true],"temp":[0,0,0]},{"key":"equity","label":"Total equity","group":"Balance sheet","unit":"USD","values":[43056000000,20969000000,9239000000],"concepts":["us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest","us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest","us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],"computed":[false,false,false]},{"key":"cfo","label":"Net cash from operating activities","group":"Cash flows","unit":"USD","values":[31977000000,20821000000,18673000000],"concepts":["us-gaap:NetCashProvidedByUsedInOperatingActivities","us-gaap:NetCashProvidedByUsedInOperatingActivities","us-gaap:NetCashProvidedByUsedInOperatingActivities"],"computed":[false,false,false]},{"key":"capex","label":"Capital expenditures","group":"Cash flows","unit":"USD","values":[55663000000,21215000000,6866000000],"concepts":["us-gaap:PaymentsToAcquirePropertyPlantAndEquipment","us-gaap:PaymentsToAcquirePropertyPlantAndEquipment","us-gaap:PaymentsToAcquirePropertyPlantAndEquipment"],"computed":[false,false,false]}],"calendar":{"weekly":false,"years":[{"fy":2026,"start":"2025-06-01","end":"2026-05-31","days":365,"complete":true,"quarters":[{"form":"10-Q","end":"2025-08-31","filed":"2025-09-10","accn":"0001193125-25-200095","doc":"orcl-20250831.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/1341439/000119312525200095/orcl-20250831.htm","q":"Q1","start":"2025-06-01","days":92,"lag":10},{"form":"10-Q","end":"2025-11-30","filed":"2025-12-11","accn":"0001193125-25-315925","doc":"orcl-20251130.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/1341439/000119312525315925/orcl-20251130.htm","q":"Q2","start":"2025-09-01","days":91,"lag":11},{"form":"10-Q","end":"2026-02-28","filed":"2026-03-11","accn":"0001193125-26-101045","doc":"orcl-20260228.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/1341439/000119312526101045/orcl-20260228.htm","q":"Q3","start":"2025-12-01","days":90,"lag":11},{"form":"10-K","end":"2026-05-31","filed":"2026-06-22","accn":"0001193125-26-277521","doc":"orcl-20260531.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm","q":"Q4","start":"2026-03-01","days":92,"lag":22}]},{"fy":2027,"start":"2026-06-01","end":"2027-05-31","days":365,"complete":false,"quarters":[{"form":"10-Q","end":"2026-08-31","filed":"2026-09-11","accn":"0001193125-26-389274","doc":"orcl-20260831.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/1341439/000119312526389274/orcl-20260831.htm","q":"Q1","start":"2026-06-01","days":92,"lag":11},{"form":"10-Q","end":"2026-11-30","expected":true,"q":"Q2","start":"2026-09-01","days":91},{"form":"10-Q","end":"2027-02-28","expected":true,"q":"Q3","start":"2026-12-01","days":90},{"form":"10-K","end":"2027-05-31","expected":true,"q":"Q4","start":"2027-03-01","days":92}]}],"pastYearEnds":["2026-05-31","2025-05-31","2024-05-31","2023-05-31"]}},{"ticker":"UAL","name":"United Airlines","legalName":"United Airlines Holdings, Inc.","cik":100517,"exchange":"Nasdaq","sic":"4512","sicDesc":"Air Transportation, Scheduled","state":"DE","hq":"Chicago, IL","filer":"Large accelerated filer","fye":"December 31","shares":{"val":323430419,"asof":"2026-02-05"},"float":{"val":25600000000,"asof":"2025-06-30"},"edgar":"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000100517&type=10-K","tenks":[{"fy":2025,"end":"2025-12-31","filed":"2026-02-12","accn":"0000100517-26-000023","url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/100517/000010051726000023/ual-20251231.htm"},{"fy":2024,"end":"2024-12-31","filed":"2025-02-27","accn":"0000100517-25-000046","url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/100517/000010051725000046/ual-20241231.htm"},{"fy":2023,"end":"2023-12-31","filed":"2024-02-29","accn":"0000100517-24-000027","url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/100517/000010051724000027/ual-20231231.htm"}],"financials":[{"key":"revenue","label":"Total revenues","group":"Income statement","unit":"USD","values":[59070000000,57063000000,53717000000],"concepts":["us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax","us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax","us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax"],"computed":[false,false,false]},{"key":"opinc","label":"Operating income","group":"Income statement","unit":"USD","values":[4713000000,5096000000,4211000000],"concepts":["us-gaap:OperatingIncomeLoss","us-gaap:OperatingIncomeLoss","us-gaap:OperatingIncomeLoss"],"computed":[false,false,false]},{"key":"ni","label":"Net income attributable to United Airlines","group":"Income statement","unit":"USD","values":[3353000000,3149000000,2618000000],"concepts":["us-gaap:NetIncomeLoss","us-gaap:NetIncomeLoss","us-gaap:NetIncomeLoss"],"computed":[false,false,false]},{"key":"eps","label":"Diluted earnings per share","group":"Income statement","unit":"USD/shares","values":[10.2,9.45,7.89],"concepts":["us-gaap:EarningsPerShareDiluted","us-gaap:EarningsPerShareDiluted","us-gaap:EarningsPerShareDiluted"],"computed":[false,false,false]},{"key":"assets","label":"Total assets","group":"Balance sheet","unit":"USD","values":[76448000000,74083000000,71104000000],"concepts":["us-gaap:Assets","us-gaap:Assets","us-gaap:Assets"],"computed":[false,false,false]},{"key":"liab","label":"Total liabilities","group":"Balance sheet","unit":"USD","values":[61166000000,61408000000,61780000000],"concepts":["Computed: us-gaap:LiabilitiesAndStockholdersEquity \u2212 total equity","Computed: us-gaap:LiabilitiesAndStockholdersEquity \u2212 total equity","Computed: us-gaap:LiabilitiesAndStockholdersEquity \u2212 total equity"],"computed":[true,true,true],"temp":[0,0,0]},{"key":"equity","label":"Total equity","group":"Balance sheet","unit":"USD","values":[15282000000,12675000000,9324000000],"concepts":["us-gaap:StockholdersEquity","us-gaap:StockholdersEquity","us-gaap:StockholdersEquity"],"computed":[false,false,false]},{"key":"cfo","label":"Net cash from operating activities","group":"Cash flows","unit":"USD","values":[8431000000,9445000000,6911000000],"concepts":["us-gaap:NetCashProvidedByUsedInOperatingActivities","us-gaap:NetCashProvidedByUsedInOperatingActivities","us-gaap:NetCashProvidedByUsedInOperatingActivities"],"computed":[false,false,false]},{"key":"capex","label":"Capital expenditures","group":"Cash flows","unit":"USD","values":[5874000000,5615000000,7171000000],"concepts":["us-gaap:PaymentsToAcquireProductiveAssets","us-gaap:PaymentsToAcquireProductiveAssets","us-gaap:PaymentsToAcquireProductiveAssets"],"computed":[false,false,false]}],"calendar":{"weekly":false,"years":[{"fy":2025,"start":"2025-01-01","end":"2025-12-31","days":365,"complete":true,"quarters":[{"form":"10-Q","end":"2025-03-31","filed":"2025-04-16","accn":"0000100517-25-000091","doc":"ual-20250331.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/100517/000010051725000091/ual-20250331.htm","q":"Q1","start":"2025-01-01","days":90,"lag":16},{"form":"10-Q","end":"2025-06-30","filed":"2025-07-17","accn":"0000100517-25-000147","doc":"ual-20250630.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/100517/000010051725000147/ual-20250630.htm","q":"Q2","start":"2025-04-01","days":91,"lag":17},{"form":"10-Q","end":"2025-09-30","filed":"2025-10-16","accn":"0000100517-25-000193","doc":"ual-20250930.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/100517/000010051725000193/ual-20250930.htm","q":"Q3","start":"2025-07-01","days":92,"lag":16},{"form":"10-K","end":"2025-12-31","filed":"2026-02-12","accn":"0000100517-26-000023","doc":"ual-20251231.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/100517/000010051726000023/ual-20251231.htm","q":"Q4","start":"2025-10-01","days":92,"lag":43}]},{"fy":2026,"start":"2026-01-01","end":"2026-12-31","days":365,"complete":false,"quarters":[{"form":"10-Q","end":"2026-03-31","filed":"2026-04-22","accn":"0000100517-26-000091","doc":"ual-20260331.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/100517/000010051726000091/ual-20260331.htm","q":"Q1","start":"2026-01-01","days":90,"lag":22},{"form":"10-Q","end":"2026-06-30","filed":"2026-07-16","accn":"0000100517-26-000139","doc":"ual-20260630.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/100517/000010051726000139/ual-20260630.htm","q":"Q2","start":"2026-04-01","days":91,"lag":16},{"form":"10-Q","end":"2026-09-30","filed":"2026-10-21","accn":"0000100517-26-000186","doc":"ual-20260930.htm","expected":false,"url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/100517/000010051726000186/ual-20260930.htm","q":"Q3","start":"2026-07-01","days":92,"lag":21},{"form":"10-K","end":"2026-12-31","expected":true,"q":"Q4","start":"2026-10-01","days":92}]}],"pastYearEnds":["2025-12-31","2024-12-31","2023-12-31","2022-12-31"]}}]};
+
+// ------------------------------------------------------------------ helpers
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const STATES = {DE:'Delaware', WA:'Washington', TX:'Texas', CA:'California', NY:'New York', IL:'Illinois', AR:'Arkansas', NV:'Nevada', MD:'Maryland', PA:'Pennsylvania', OH:'Ohio', MI:'Michigan'};
+const day = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+const ymd = s => s.split('-').map(Number);
+const fmtShort = s => { const [, m, d] = ymd(s); return `${MON[m - 1]} ${d}`; };
+const fmtDate = s => { const [y, m, d] = ymd(s); return `${MON[m - 1]} ${d}, ${y}`; };
+const fmtLong = s => { const [y, m, d] = ymd(s); return `${MONTH[m - 1]} ${d}, ${y}`; };
+const minus = '−';
+function fmtMil(v) {
+  if (v == null) return '—';
+  const s = Math.round(Math.abs(v) / 1e6).toLocaleString('en-US');
+  return v < 0 ? `(${s})` : s;
+}
+function fmtEps(v) { return v == null ? '—' : (v < 0 ? `(${Math.abs(v).toFixed(2)})` : v.toFixed(2)); }
+function fmtBig(v) {
+  if (v >= 1e9) return `$${(v / 1e9).toFixed(1)} billion`;
+  return `$${Math.round(v / 1e6).toLocaleString('en-US')} million`;
+}
+function pct(a, b) {
+  if (a == null || b == null || b === 0) return '—';
+  const p = (a - b) / Math.abs(b) * 100;
+  return (p < 0 ? minus : '+') + Math.abs(p).toFixed(1) + '%';
+}
+function lenText(q, weekly) {
+  return weekly ? `${q.days / 7} weeks` : `${q.days} days`;
+}
+const SVGNS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const n = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text != null) n.textContent = text;
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+// ------------------------------------------------------------------ tooltip
+const tip = $('#tip');
+function showTip(html, x, y) {
+  tip.innerHTML = html; tip.style.display = 'block';
+  const r = tip.getBoundingClientRect();
+  let left = x + 14, top = y + 14;
+  if (left + r.width > innerWidth - 8) left = x - r.width - 14;
+  if (top + r.height > innerHeight - 8) top = y - r.height - 14;
+  tip.style.left = left + 'px'; tip.style.top = top + 'px';
+}
+function hideTip() { tip.style.display = 'none'; }
+function hover(g, html) {
+  g.classList.add('hit');
+  g.setAttribute('tabindex', '0');
+  g.addEventListener('mousemove', e => showTip(html, e.clientX, e.clientY));
+  g.addEventListener('mouseleave', hideTip);
+  g.addEventListener('focus', () => { const r = g.getBoundingClientRect(); showTip(html, r.right, r.top); });
+  g.addEventListener('blur', hideTip);
+}
+
+// ------------------------------------------------------------------ state
+const COS = DATA.companies;
+let current = COS[0];
+const TODAY = DATA.built;
+
+function pick(ticker, push = true) {
+  current = COS.find(c => c.ticker === ticker) || COS[0];
+  if (push) history.replaceState(null, '', '#' + current.ticker);
+  renderNav(); renderView(); renderCompare();
+}
+
+function renderNav() {
+  const nav = $('#companies');
+  nav.innerHTML = COS.map(c =>
+    `<button role="tab" aria-selected="${c === current}" data-t="${c.ticker}">${esc(c.name)}<span class="tk">${c.ticker}</span></button>`).join('');
+  nav.querySelectorAll('button').forEach(b => b.onclick = () => pick(b.dataset.t));
+}
+
+// ------------------------------------------------------------------ company view
+function renderView() {
+  const c = current;
+  const k = c.tenks[0];
+  const st = STATES[c.state] || c.state || '—';
+  const prof = [
+    ['Fiscal year end', `${esc(c.fye)}<br><span class="sub">Latest: ${fmtLong(k.end)} (fiscal ${k.fy})</span>`, true],
+    ['Latest annual report', `<a href="${k.url}" target="_blank" rel="noopener">Form 10-K for fiscal ${k.fy}</a><br><span class="sub">Filed ${fmtLong(k.filed)}</span>`, true],
+    ['Ticker and exchange', `${c.ticker} · ${esc(c.exchange)}`],
+    ['Industry (SIC)', `${esc(c.sicDesc)} <span class="sub">(${c.sic})</span>`],
+    ['Headquarters', esc(c.hq)],
+    ['Incorporated in', esc(st)],
+    ['Filer status', esc(c.filer)],
+    ['Shares outstanding', c.shares ? `${c.shares.val.toLocaleString('en-US')}<br><span class="sub">As of ${fmtLong(c.shares.asof)} (10-K cover page)</span>` : '—'],
+    ['Public float', c.float ? `${fmtBig(c.float.val)}<br><span class="sub">As of ${fmtLong(c.float.asof)} (10-K cover page)</span>` : '—'],
+    ['SEC CIK', `<a href="${c.edgar}" target="_blank" rel="noopener">${c.cik}</a> <span class="sub">(all filings on EDGAR)</span>`],
+  ];
+
+  // key financials
+  const fin = c.financials;
+  const n = c.tenks.length;
+  let groups = [];
+  fin.forEach(r => { if (!groups.length || groups[groups.length - 1].name !== r.group) groups.push({name: r.group, rows: []}); groups[groups.length - 1].rows.push(r); });
+  const marks = [];
+  const liab = fin.find(r => r.key === 'liab');
+  if (liab.computed.some(Boolean)) {
+    const temp = (liab.temp || []).some(v => v);
+    marks.push(`* ${c.name} does not report a total liabilities line. Computed as total liabilities and equity minus total equity${temp ? ' minus redeemable noncontrolling interest (temporary equity)' : ''}.`);
+  }
+  const head = `<tr><th></th>${c.tenks.map((t, i) => `<th class="${i === 0 ? 'latest' : ''}"><a href="${t.url}" target="_blank" rel="noopener" title="Open this 10-K (inline XBRL viewer)">Fiscal ${t.fy}</a><span class="d">${fmtDate(t.end)}</span></th>`).join('')}<th>Change<span class="d">${c.tenks[0].fy} vs. ${c.tenks[1].fy}</span></th></tr>`;
+  const body = groups.map(g => `<tbody><tr class="grp"><td colspan="${n + 2}">${g.name}</td></tr>` + g.rows.map(r => {
+    const star = r.computed.some(Boolean) ? '*' : '';
+    const cells = r.values.map((v, i) => `<td class="n${i === 0 ? ' latest' : ''}" title="${esc(r.concepts[i] || 'Not tagged')}">${r.unit === 'USD/shares' ? fmtEps(v) : fmtMil(v)}</td>`).join('');
+    return `<tr class="row"><td>${esc(r.label)}${star}</td>${cells}<td class="n chg">${pct(r.values[0], r.values[1])}</td></tr>`;
+  }).join('') + '</tbody>').join('');
+
+  $('#view').innerHTML = `
+    <div class="co-head">
+      <h2>${esc(c.name)}</h2>
+      <div class="legal">${esc(c.legalName)} · Form 10-K filer</div>
+    </div>
+    <dl class="profile">${prof.map(([t, d, key]) => `<div class="${key ? 'key' : ''}"><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>
+
+    <section>
+      <h3>Key financials, last ${n} fiscal years</h3>
+      <p class="lede">Each year as originally reported in that year's Form 10-K, read from its XBRL data. Hover a number to see its XBRL tag; click a year to open the filing.</p>
+      <p class="unit">$ in millions, except per-share amounts</p>
+      <div class="tablewrap"><table class="fin"><thead>${head}</thead>${body}</table></div>
+      ${marks.length ? `<div class="notes">${marks.map(m => `<p>${m}</p>`).join('')}</div>` : ''}
+    </section>
+
+    <section>
+      <h3>Fiscal calendar</h3>
+      <p class="lede">${calLede(c)}</p>
+      <figure>
+        <svg id="cal" role="img" aria-label="${esc(c.name)} fiscal calendar: quarter ends, fiscal year ends and filing dates"></svg>
+        <figcaption>Quarter ends are the dots; the fiscal year end is the large dot and the dark rule. Squares are the dates the 10-Q or 10-K was filed with the SEC. Light segments and open dots are periods not yet reported; their dates are projected from the prior year's calendar.</figcaption>
+      </figure>
+      <details class="table"><summary>Show the dates as a table</summary>${calTable(c)}</details>
+    </section>`;
+  drawCalendar(c);
+}
+
+function calLede(c) {
+  const y = c.calendar.years[0];
+  const q = y.quarters;
+  const parts = c.calendar.weekly
+    ? `${c.name} uses a 52/53-week fiscal year: fiscal ${y.fy} ran ${y.days / 7} weeks, from ${fmtDate(y.start)} to ${fmtDate(y.end)}, in quarters of ${q.map(x => x.days / 7).join(', ')} weeks.`
+    : `${c.name}'s fiscal ${y.fy} ran from ${fmtDate(y.start)} to ${fmtDate(y.end)}; each quarter ends on the last day of a month.`;
+  return parts + ' The first three quarters are reported on Form 10-Q; the fourth quarter is covered by the annual Form 10-K.';
+}
+
+function calTable(c) {
+  const rows = [];
+  c.calendar.years.forEach((y, yi) => y.quarters.forEach((q, i) => {
+    const fyend = i === y.quarters.length - 1;
+    const cls = [fyend ? 'fyend' : '', q.expected ? 'exp' : '', i === 0 && yi > 0 ? 'sep' : ''].join(' ');
+    rows.push(`<tr class="${cls}"><td>${i === 0 ? 'Fiscal ' + y.fy : ''}</td><td>${q.q}${fyend ? ' (year end)' : ''}</td><td>${fmtDate(q.start)} – ${fmtDate(q.end)}</td><td class="n">${lenText(q, c.calendar.weekly)}</td><td>${q.expected ? 'Not yet filed' : `<a href="${q.url}" target="_blank" rel="noopener">${q.form}</a>`}</td><td>${q.filed ? fmtDate(q.filed) : '—'}</td><td class="n">${q.lag != null ? q.lag : '—'}</td></tr>`);
+  }));
+  return `<div class="tablewrap"><table class="cal"><thead><tr><th>Fiscal year</th><th>Quarter</th><th>Period</th><th class="n">Length</th><th>Report</th><th>Filed</th><th class="n">Days to file</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+  <div class="notes"><p>Filing deadlines for large accelerated filers: 40 days after quarter end for a 10-Q, 60 days after year end for a 10-K.</p></div>`;
+}
+
+// ------------------------------------------------------------------ fiscal calendar figure (one company)
+function drawCalendar(c) {
+  const svg = $('#cal');
+  const W = 1000, H = 290, L = 104, R = 24;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const years = c.calendar.years;
+  const t0 = day(years[0].start) - 1, t1 = day(years[years.length - 1].end);
+  const x = s => L + (day(s) - t0) / (t1 - t0) * (W - L - R);
+  const Y = {fy: 18, br: 30, band: 42, bandH: 28, end: 104, lab: 126, filed: 196, axis: 224};
+  const weekly = c.calendar.weekly;
+
+  // row labels
+  [['Quarters', Y.band + Y.bandH / 2 + 4], ['Period ends', Y.end + 4], ['Report filed', Y.filed + 4]]
+    .forEach(([t, y]) => el('text', {x: 0, y, 'font-size': 13, class: 't2'}, svg, t));
+
+  // month axis
+  el('line', {x1: L, x2: W - R, y1: Y.axis, y2: Y.axis, stroke: 'var(--rule)'}, svg);
+  const [sy, sm] = ymd(years[0].start);
+  for (let yy = sy, mm = sm; ; mm++) {
+    if (mm > 12) { mm = 1; yy++; }
+    const s = `${yy}-${String(mm).padStart(2, '0')}-01`;
+    if (day(s) > t1) break;
+    if (day(s) <= t0) continue;
+    const xx = x(s) - (W - L - R) / (t1 - t0);  // tick at the start of the month
+    el('line', {x1: xx, x2: xx, y1: Y.axis, y2: Y.axis + 5, stroke: 'var(--rule)'}, svg);
+    el('text', {x: xx + 2, y: Y.axis + 18, 'font-size': 11, class: 't3'}, svg, MON[mm - 1]);
+    if (mm === 1) el('text', {x: xx + 2, y: Y.axis + 33, 'font-size': 11, class: 't2', 'font-weight': 600}, svg, yy);
+  }
+
+  // today
+  if (day(TODAY) > t0 && day(TODAY) < t1) {
+    const xt = x(TODAY);
+    el('line', {x1: xt, x2: xt, y1: Y.br - 4, y2: Y.axis + 38, stroke: 'var(--ink2)', 'stroke-width': 1.5, 'stroke-dasharray': '6 4'}, svg);
+    el('text', {x: xt - 4, y: Y.axis + 50, 'text-anchor': 'end', 'font-size': 11, class: 't2'}, svg, `Today, ${fmtShort(TODAY)}`);
+  }
+
+  years.forEach(y => {
+    const xs = x(y.start) - (W - L - R) / (t1 - t0), xe = x(y.end);
+    // fiscal year bracket
+    el('text', {x: (xs + xe) / 2, y: Y.fy, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700}, svg,
+      `Fiscal ${y.fy}` + (y.complete ? '' : ' (in progress)'));
+    el('path', {d: `M${xs + 1},${Y.br + 5}V${Y.br}H${xe - 1}V${Y.br + 5}`, fill: 'none', stroke: 'var(--ink3)'}, svg);
+
+    let prev = xs;
+    y.quarters.forEach((q, i) => {
+      const qe = x(q.end);
+      const fyend = i === y.quarters.length - 1;
+      const g = el('g', {}, svg);
+      const wq = qe - prev - 2;
+      el('rect', {x: prev + 1, y: Y.band, width: wq, height: Y.bandH, rx: 4, fill: q.expected ? 'var(--accent-light)' : 'var(--accent)'}, g);
+      const lab = weekly ? `${q.q} · ${q.days / 7} wk` : q.q;
+      el('text', {x: prev + 9, y: Y.band + 19, 'font-size': 13, 'font-weight': 600, style: `fill:${q.expected ? 'var(--accent-dark)' : '#fff'}`}, g, wq > 70 ? lab : q.q);
+      hover(g, `<b>Fiscal ${y.fy}, ${q.q}</b><br>${fmtDate(q.start)} – ${fmtDate(q.end)}<br>${lenText(q, weekly)}`);
+      prev = qe;
+
+      // period end: rule from band to marker, dot, date label
+      const ge = el('g', {}, svg);
+      el('line', {x1: qe, x2: qe, y1: fyend ? Y.br : Y.band + Y.bandH, y2: Y.end, stroke: fyend ? 'var(--accent-dark)' : 'var(--rule)', 'stroke-width': fyend ? 2 : 1}, ge);
+      const r = fyend ? 9 : 5;
+      el('circle', {cx: qe, cy: Y.end, r, class: 'mk', fill: q.expected ? '#fff' : (fyend ? 'var(--accent-dark)' : 'var(--accent)'),
+        stroke: q.expected ? 'var(--accent)' : '#fff', 'stroke-width': 2}, ge);
+      el('text', {x: qe, y: Y.lab, 'text-anchor': 'middle', 'font-size': fyend ? 13 : 12, 'font-weight': fyend ? 700 : 400, class: fyend ? '' : 't2'}, ge, fmtShort(q.end));
+      if (fyend) el('text', {x: qe, y: Y.lab + 15, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600}, ge, 'Fiscal year end');
+      el('rect', {x: qe - 14, y: Y.end - 14, width: 28, height: 28, fill: 'transparent'}, ge);
+      hover(ge, `<b>${fyend ? 'Fiscal year end' : 'Quarter end'}: ${fmtLong(q.end)}</b><br>Fiscal ${y.fy}, ${q.q}<br>` +
+        (q.expected ? `Projected from last year's calendar<br>Report: ${q.form}, not yet filed` : `Report: ${q.form}, filed ${fmtDate(q.filed)} (${q.lag} days later)`));
+
+      // filing date
+      if (q.filed && day(q.filed) <= t1) {
+        const xf = x(q.filed);
+        const gf = el('g', {}, svg);
+        el('line', {x1: qe, y1: Y.lab + (fyend ? 24 : 9), x2: xf, y2: Y.filed - 7, stroke: 'var(--ink3)', 'stroke-width': 1}, gf);
+        el('rect', {x: xf - 5, y: Y.filed - 5, width: 10, height: 10, rx: 2, class: 'mk', fill: fyend ? 'var(--accent-dark)' : 'var(--ink2)', stroke: '#fff', 'stroke-width': 2}, gf);
+        el('rect', {x: xf - 12, y: Y.filed - 12, width: 24, height: 24, fill: 'transparent'}, gf);
+        hover(gf, `<b>${q.form} filed ${fmtLong(q.filed)}</b><br>For the period ended ${fmtDate(q.end)}<br>${q.lag} days after period end`);
+      }
+    });
+  });
+}
+
+// ------------------------------------------------------------------ comparison figure (all companies, one calendar year)
+function renderCompare() {
+  const svg = $('#cmp');
+  svg.innerHTML = '';
+  const year = Number(TODAY.slice(0, 4));
+  const W = 1000, L = 170, R = 24, top = 34, rowH = 66;
+  const H = top + COS.length * rowH + 40;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('aria-label', `Quarter ends and fiscal year ends in calendar ${year} for ${COS.map(c => c.name).join(', ')}`);
+  const t0 = day(`${year}-01-01`) - 1, t1 = day(`${year}-12-31`);
+  const x = s => L + (day(s) - t0) / (t1 - t0) * (W - L - R);
+  const axisY = top + COS.length * rowH;
+
+  // month grid
+  for (let m = 1; m <= 12; m++) {
+    const s = `${year}-${String(m).padStart(2, '0')}-01`;
+    const xx = x(s) - (W - L - R) / (t1 - t0);
+    el('line', {x1: xx, x2: xx, y1: top - 6, y2: axisY + 5, stroke: 'var(--hair)'}, svg);
+    el('text', {x: xx + 3, y: axisY + 18, 'font-size': 11, class: 't3'}, svg, MON[m - 1]);
+  }
+  el('line', {x1: x(`${year}-12-31`), x2: x(`${year}-12-31`), y1: top - 6, y2: axisY + 5, stroke: 'var(--hair)'}, svg);
+  el('line', {x1: L, x2: W - R, y1: axisY, y2: axisY, stroke: 'var(--rule)'}, svg);
+  el('text', {x: L, y: 14, 'font-size': 13, 'font-weight': 700}, svg, `Calendar ${year}`);
+
+  const xt = x(TODAY);
+  el('line', {x1: xt, x2: xt, y1: top - 6, y2: axisY, stroke: 'var(--ink2)', 'stroke-width': 1.5, 'stroke-dasharray': '6 4'}, svg);
+  el('text', {x: xt - 4, y: axisY + 32, 'text-anchor': 'end', 'font-size': 11, class: 't2'}, svg, `Today, ${fmtShort(TODAY)}`);
+
+  COS.forEach((c, i) => {
+    const y = top + i * rowH + 30;
+    const sel = c === current;
+    const row = el('g', {class: 'rowlink'}, svg);
+    el('rect', {x: 0, y: y - 30, width: L - 10, height: rowH, fill: 'transparent'}, row);
+    el('text', {x: 0, y: y + 1, 'font-size': 14, 'font-weight': sel ? 700 : 400, class: 'rl'}, row, c.name);
+    el('text', {x: 0, y: y + 17, 'font-size': 11, class: 't3'}, row, `FY ends ${c.calendar.weekly ? 'late ' + MON[ymd(c.tenks[0].end)[1] - 1] + ' (52/53 wk)' : fmtShort(c.tenks[0].end)}`);
+    row.onclick = () => pick(c.ticker);
+    el('line', {x1: L, x2: W - R, y1: y, y2: y, stroke: sel ? 'var(--accent-light)' : 'var(--rule)', 'stroke-width': sel ? 2 : 1}, svg);
+
+    c.calendar.years.forEach(fy => fy.quarters.forEach((q, qi) => {
+      if (day(q.end) <= t0 || day(q.end) > t1) return;
+      const fyend = qi === fy.quarters.length - 1;
+      const xe = x(q.end);
+      const g = el('g', {}, svg);
+      el('circle', {cx: xe, cy: y, r: fyend ? 9 : 5, class: 'mk', fill: q.expected ? '#fff' : (fyend ? 'var(--accent-dark)' : 'var(--accent)'),
+        stroke: q.expected ? 'var(--accent)' : '#fff', 'stroke-width': 2}, g);
+      el('text', {x: xe, y: y - 15, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': fyend ? 700 : 400, class: fyend ? '' : 't2'}, g,
+        fyend ? `FY${String(fy.fy).slice(2)} end` : q.q);
+      el('text', {x: xe, y: y + 24, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': fyend ? 700 : 400, class: fyend ? '' : 't3'}, g, fmtShort(q.end));
+      el('rect', {x: xe - 14, y: y - 14, width: 28, height: 28, fill: 'transparent'}, g);
+      hover(g, `<b>${esc(c.name)}: ${fyend ? 'fiscal year end' : 'quarter end'}</b><br>${fmtLong(q.end)} · fiscal ${fy.fy}, ${q.q}<br>` +
+        (q.expected ? `${q.form} not yet filed` : `${q.form} filed ${fmtDate(q.filed)}`));
+    }));
+  });
+  $('#cmp-cap').textContent = `Large dark dots are fiscal year ends; small dots are the ends of the other quarters (labeled by fiscal quarter). Open dots are not yet reported (dates projected from the prior year's calendar). Data as of ${fmtLong(TODAY)}.`;
+}
+
+// ------------------------------------------------------------------ footer
+$('#foot').innerHTML = `Data: SEC EDGAR, the submissions and XBRL company-facts APIs (data.sec.gov), built ${fmtLong(DATA.built)}. ` +
+  `Numbers are as originally reported in each fiscal year's Form 10-K. ` +
+  `<a href="https://www.sec.gov/edgar/search/" target="_blank" rel="noopener">Search EDGAR</a>`;
+
+const h = location.hash.slice(1).toUpperCase();
+pick(COS.some(c => c.ticker === h) ? h : COS[0].ticker, false);
+window.addEventListener('hashchange', () => pick(location.hash.slice(1).toUpperCase(), false));
+</script>
+</body>
+</html>
