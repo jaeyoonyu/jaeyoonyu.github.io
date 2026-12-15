@@ -56,21 +56,30 @@ REFRESH = '--refresh' in sys.argv  # fetch everything again
 UPDATE = '--update' in sys.argv    # fetch again what changes over time (filing lists, XBRL facts,
                                    # prices); a filing's own files never change and stay cached
 OFFLINE = '--offline' in sys.argv  # cached files only; what is not cached is left out
+ARCHIVE_REFUSED = False  # www.sec.gov refused this contact (it wants an email); its files are left out
 
 
 def fetch(url, name, live=False):
     """Bytes of an SEC URL, cached under cache/<name>. Refuses the SEC's rate-limit page.
     live: the file changes over time, so --update fetches it again."""
+    global ARCHIVE_REFUSED
     path = CACHE / name
     if path.exists() and not REFRESH and not (live and UPDATE):
         return path.read_bytes()
-    if OFFLINE:
+    if OFFLINE or (ARCHIVE_REFUSED and url.startswith('https://www.sec.gov/')):
         raise FileNotFoundError(name)
     req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Encoding': 'identity'})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             data = r.read()
     except urllib.error.HTTPError as e:
+        if e.code == 403 and url.startswith('https://www.sec.gov/'):
+            # data.sec.gov (filing lists, XBRL facts) takes a name-only contact; www.sec.gov
+            # (filing documents: statements, segments) wants an email. Build what data.sec.gov gives.
+            ARCHIVE_REFUSED = True
+            print(f'www.sec.gov refused {url} (HTTP 403): add an email to SEC_USER_AGENT to fetch '
+                  'filing documents. Statements and segments not cached are left out.')
+            raise FileNotFoundError(name)
         if e.code in (403, 429):
             sys.exit(f'SEC refused {url} (HTTP {e.code}). Set SEC_USER_AGENT to your name and email, '
                      'wait 10 minutes and run again (files fetched so far stay cached).')
@@ -97,7 +106,8 @@ def fy_label(end):
     return end.year - 1 if end.month == 1 and end.day <= 7 else end.year
 
 
-KNOWN_CIK = {'WMT': 104169, 'COST': 909832, 'ORCL': 1341439, 'UAL': 100517}
+KNOWN_CIK = {'WMT': 104169, 'COST': 909832, 'ORCL': 1341439, 'UAL': 100517, 'PZZA': 901491,
+             'DPZ': 1286681, 'DECK': 910521, 'CROX': 1334036, 'NKE': 320187}
 
 
 def cik_of(ticker):
@@ -311,7 +321,20 @@ def shares_history(facts, since):
                 continue
             seen.add(x['end'])
             out.append({'asof': x['end'], 'val': x['val'], 'form': x['form'], 'filed': x['filed']})
-    return out
+    if len(out) >= 4:
+        return out, 'cover'
+    # Companies with two share classes (Nike: class A and B) tag the cover-page count by class, and
+    # companyfacts keeps no per-class facts. Fall back to each quarter's weighted-average basic shares.
+    seen, wavg = set(), []
+    g = facts['facts'].get('us-gaap', {})
+    for x in sorted(g.get('WeightedAverageNumberOfSharesOutstandingBasic', {}).get('units', {}).get('shares', []),
+                    key=lambda x: (x['end'], x['filed'])):
+        days = (D(x['end']) - D(x['start'])).days
+        if x['form'] not in ('10-K', '10-Q') or not 80 <= days <= 100 or x['end'] < since or x['end'] in seen:
+            continue
+        seen.add(x['end'])
+        wavg.append({'asof': x['end'], 'val': x['val'], 'form': x['form'], 'filed': x['filed']})
+    return (wavg, 'wavg') if len(wavg) > len(out) else (out, 'cover')
 
 
 # ---------------------------------------------------------------------------------------------
@@ -521,6 +544,7 @@ def build():
                                          (D(tenks[-1]['end']) - timedelta(days=cal['years'][0]['days'] - 1)).isoformat(),
                                          price_since)
         latest = tenks[0]
+        shares_hist, shares_basis = shares_history(facts, date(today.year - PRICE_YEARS, today.month, 1).isoformat())
         addr = sub['addresses']['business']
         out.append({
             'ticker': ticker, 'name': name, 'legalName': sub['name'], 'cik': cik,
@@ -537,7 +561,8 @@ def build():
                        'url': link(k), 'statements': filing_statements(cik, k, defs)} for k in tenks],
             'financials': fin,
             'prices': prices(ticker),
-            'sharesHist': shares_history(facts, date(today.year - PRICE_YEARS, today.month, 1).isoformat()),
+            'sharesHist': shares_hist,
+            'sharesBasis': shares_basis,
             'filings': filings_,
             'earnings': earnings_actuals(facts, events, [e for e in cal['pastYearEnds']] + [k['end'] for k in tenks]),
             'segments': segment_table(cik, latest, [k['end'] for k in tenks]),
