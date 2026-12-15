@@ -384,6 +384,10 @@ def major_filings(sub, cik, fy_ends, weekly, since, events_since):
             out.append(rec)
     out.sort(key=lambda r: (r['filed'], r['form']), reverse=True)
     events.sort(key=lambda e: e['date'])
+    # one release per quarter: when a quarter has more than one Item 2.02 8-K (e.g. a preliminary
+    # update, then the results), keep the last one
+    last = {(e['fy'], e['q']): e for e in events}
+    events = [e for e in events if last[(e['fy'], e['q'])] is e]
     return {'since': since, 'covered': covered, 'rows': out}, events
 
 

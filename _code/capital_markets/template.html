@@ -93,6 +93,8 @@ table.cal th.n { text-align: right; }
 table.cal tr.fyend td { font-weight: 600; }
 table.cal tr.exp td { color: var(--ink3); }
 table.cal tr.sep td { border-top: 1px solid var(--rule); }
+table.cal.tight th, table.cal.tight td { padding: 4px 10px; }
+table.cal.tight thead th { vertical-align: bottom; }
 
 details.table { margin-top: 10px; }
 details.table summary { cursor: pointer; color: var(--accent); font-size: .9rem; }
@@ -675,7 +677,7 @@ function marketSection(c) {
   if (!c.prices) return `<section><h3>Stock price and shares outstanding</h3><p class="empty">Price data has not been fetched yet.</p></section>`;
   return `<section>
     <h3>Stock price, last 5 years</h3>
-    <p class="lede">Weekly closing price of ${c.ticker}; latest ${money(c.prices.weekly[c.prices.weekly.length - 1][1])} (week of ${fmtDate(c.prices.weekly[c.prices.weekly.length - 1][0])}). Each dot is an earnings release (Form 8-K, Item 2.02); hover it for the quarter's actual revenue and diluted EPS from the 10-Q or 10-K XBRL data.</p>
+    <p class="lede">Weekly closing price of ${c.ticker}; latest ${money(c.prices.weekly[c.prices.weekly.length - 1][1])} (week of ${fmtDate(c.prices.weekly[c.prices.weekly.length - 1][0])}). Each dot is an earnings release (Form 8-K, Item 2.02); hover it for the quarter's actual revenue and diluted EPS from the 10-Q or 10-K XBRL data, compared with the same quarter a year earlier.</p>
     <figure><svg id="px" role="img" aria-label="${esc(c.name)} weekly closing stock price over five years with earnings release dates"></svg>
     <figcaption>Source: Yahoo Finance, weekly closes adjusted for stock splits but not for dividends. Actual results: SEC XBRL.</figcaption></figure>
     <details class="table"><summary>Show the earnings releases as a table</summary>${earningsTable(c)}</details>
@@ -702,19 +704,24 @@ function reaction(pts, s) {
   return pts[i][1] / pts[i - 1][1] - 1;
 }
 
+function yearAgo(c, e) { return c.earnings.find(o => o.q === e.q && o.fy === e.fy - 1); }
+function yoy(a, b) { return (a == null || b == null || !b) ? null : a / Math.abs(b) - 1; }
+const fmtPct = r => r == null ? '—' : (r < 0 ? minus : '+') + Math.abs(r * 100).toFixed(1) + '%';
+
 function earningsTable(c) {
   const pts = c.prices.weekly;
   const rows = c.earnings.slice().reverse().map(e => {
-    const r = reaction(pts, e.date);
-    return `<tr><td>${fmtDate(e.date)}</td><td>Q${e.q} fiscal ${e.fy}</td><td>${fmtDate(e.period)}</td>
+    const r = reaction(pts, e.date), ago = yearAgo(c, e) || {};
+    return `<tr><td><a href="${e.url}" target="_blank" rel="noopener">${fmtDate(e.date)}</a></td><td>Q${e.q} fiscal ${e.fy}</td><td>${fmtDate(e.period)}</td>
       <td class="n">${e.revenue != null ? fmtMil(e.revenue) + (e.revComputed ? '*' : '') : '—'}</td>
+      <td class="n">${fmtPct(yoy(e.revenue, ago.revenue))}</td>
       <td class="n">${e.eps != null ? e.eps.toFixed(2) : '—'}</td>
-      <td class="n">${r == null ? '—' : (r < 0 ? minus : '+') + Math.abs(r * 100).toFixed(1) + '%'}</td>
-      <td><a href="${e.url}" target="_blank" rel="noopener">8-K</a></td></tr>`;
+      <td class="n">${ago.eps != null ? ago.eps.toFixed(2) : '—'}</td>
+      <td class="n">${fmtPct(r)}</td></tr>`;
   }).join('');
-  return `<div class="tablewrap"><table class="cal"><thead><tr><th>Released</th><th>Quarter</th><th>Quarter ended</th><th class="n">Revenue ($M)</th><th class="n">Diluted EPS</th><th class="n">Price change, week of release</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  return `<div class="tablewrap"><table class="cal tight"><thead><tr><th>Released<br>(8-K)</th><th>Quarter</th><th>Quarter<br>ended</th><th class="n">Revenue<br>($M)</th><th class="n">vs. year-ago<br>quarter</th><th class="n">Diluted<br>EPS</th><th class="n">Year-ago<br>EPS</th><th class="n">Price, week<br>of release</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="notes"><p>* Fourth-quarter revenue computed as the fiscal year minus the first nine months. Fourth-quarter EPS is not shown: EPS does not add up across quarters, and companies tag only the full year in the 10-K. "—" for the latest quarter: its 10-Q is not filed yet.</p>
-    <p>Price change, week of release: the weekly close of the release week over the prior week's close. A rough read of the market's reaction, not an event study.</p></div>`;
+    <p>Price, week of release: change in the weekly close of the release week over the prior week's close. A rough read of the market's reaction, not an event study.</p></div>`;
 }
 
 function drawPrice(c) {
@@ -768,10 +775,11 @@ function drawPrice(c) {
     const g = el('g', {}, svg);
     el('circle', {cx: x(ev.date), cy: y(p[1]), r: 5, class: 'mk', fill: 'var(--accent-dark)', stroke: '#fff', 'stroke-width': 2}, g);
     el('circle', {cx: x(ev.date), cy: y(p[1]), r: 12, fill: 'transparent'}, g);
-    const r = reaction(pts, ev.date);
+    const r = reaction(pts, ev.date), ago = yearAgo(c, ev) || {};
+    const rg = yoy(ev.revenue, ago.revenue);
     hover(g, `<b>Q${ev.q} fiscal ${ev.fy} earnings release</b><br>${fmtDate(ev.date)} · quarter ended ${fmtDate(ev.period)}<br>` +
-      `Revenue: ${ev.revenue != null ? bil(ev.revenue) + (ev.revComputed ? ' (computed: year − 9 months)' : '') : 'not yet in XBRL'}<br>` +
-      `Diluted EPS: ${ev.eps != null ? '$' + ev.eps.toFixed(2) : (ev.q === 4 ? 'full year only in 10-K' : 'not yet in XBRL')}` +
+      `Revenue: ${ev.revenue != null ? bil(ev.revenue) + (ev.revComputed ? ' (computed: year − 9 months)' : '') + (rg != null ? `, ${fmtPct(rg)} vs. a year ago` : '') : 'not yet in XBRL'}<br>` +
+      `Diluted EPS: ${ev.eps != null ? '$' + ev.eps.toFixed(2) + (ago.eps != null ? ` (a year ago: $${ago.eps.toFixed(2)})` : '') : (ev.q === 4 ? 'full year only in 10-K' : 'not yet in XBRL')}` +
       (r == null ? '' : `<br>Price change, week of release: ${(r < 0 ? minus : '+') + Math.abs(r * 100).toFixed(1)}%`));
   });
 }
