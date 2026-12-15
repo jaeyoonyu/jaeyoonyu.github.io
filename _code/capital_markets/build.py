@@ -1,6 +1,7 @@
 """Build capital-markets/index.html: a standalone page for ACC250 / ACC531 built from SEC EDGAR.
 
-Run from the repo root:  python _code/capital_markets/build.py [--refresh]
+Run from the repo root:  python _code/capital_markets/build.py [--update | --refresh | --offline]
+Built and committed by .github/workflows/capital-markets.yml (secret SEC_USER_AGENT).
 
 Data (all from SEC EDGAR, fetched at build time, cached in _code/capital_markets/cache/):
   * submissions API  (data.sec.gov/submissions/CIK##########.json): company profile and the list of
@@ -35,24 +36,33 @@ CACHE = HERE / 'cache'
 OUT = ROOT / 'capital-markets' / 'index.html'
 TEMPLATE = HERE / 'template.html'
 
-# Ticker, CIK, short name used in labels. Order = order of the company buttons.
+# Ticker and the short name used in labels. Order = order on the page. CIKs are looked up in the
+# SEC's ticker file (www.sec.gov/files/company_tickers.json).
 COMPANIES = [
-    ('WMT', 104169, 'Walmart'),
-    ('COST', 909832, 'Costco'),
-    ('ORCL', 1341439, 'Oracle'),
-    ('UAL', 100517, 'United Airlines'),
+    ('WMT', 'Walmart'),
+    ('COST', 'Costco'),
+    ('ORCL', 'Oracle'),
+    ('UAL', 'United Airlines'),
+    ('PZZA', "Papa John's"),
+    ('DPZ', "Domino's"),
+    ('DECK', 'Deckers'),
+    ('CROX', 'Crocs'),
+    ('NKE', 'Nike'),
 ]
 YEARS = 3  # most recent fiscal years (10-Ks) to show
 
 UA = os.environ.get('SEC_USER_AGENT', 'edu-course-tool research@example.com')
-REFRESH = '--refresh' in sys.argv
-OFFLINE = '--offline' in sys.argv  # cached files only; statements not yet fetched are left out
+REFRESH = '--refresh' in sys.argv  # fetch everything again
+UPDATE = '--update' in sys.argv    # fetch again what changes over time (filing lists, XBRL facts,
+                                   # prices); a filing's own files never change and stay cached
+OFFLINE = '--offline' in sys.argv  # cached files only; what is not cached is left out
 
 
-def fetch(url, name):
-    """Bytes of an SEC URL, cached under cache/<name>. Refuses the SEC's rate-limit page."""
+def fetch(url, name, live=False):
+    """Bytes of an SEC URL, cached under cache/<name>. Refuses the SEC's rate-limit page.
+    live: the file changes over time, so --update fetches it again."""
     path = CACHE / name
-    if path.exists() and not REFRESH:
+    if path.exists() and not REFRESH and not (live and UPDATE):
         return path.read_bytes()
     if OFFLINE:
         raise FileNotFoundError(name)
@@ -73,11 +83,29 @@ def fetch(url, name):
     return data
 
 
-def fetch_json(url, name):
-    return json.loads(fetch(url, name))
+def fetch_json(url, name, live=False):
+    return json.loads(fetch(url, name, live))
 
 
 D = date.fromisoformat
+
+
+def fy_label(end):
+    """Fiscal year named for the calendar year in which most of it falls: the year it ends, except
+    for a 52/53-week year that runs a few days into January (Domino's fiscal 2022 ended Jan 1, 2023)."""
+    end = D(end) if isinstance(end, str) else end
+    return end.year - 1 if end.month == 1 and end.day <= 7 else end.year
+
+
+KNOWN_CIK = {'WMT': 104169, 'COST': 909832, 'ORCL': 1341439, 'UAL': 100517}
+
+
+def cik_of(ticker):
+    try:
+        table = fetch_json('https://www.sec.gov/files/company_tickers.json', 'company_tickers.json', live=True)
+    except FileNotFoundError:
+        return KNOWN_CIK.get(ticker)
+    return next((r['cik_str'] for r in table.values() if r['ticker'] == ticker), None)
 
 # ---------------------------------------------------------------------------------------------
 # Key financials. Each metric tries its concepts in order and takes the first one the 10-K tagged.
@@ -230,7 +258,7 @@ def fiscal_calendar(sub, cik, today):
         return rows
 
     def fy(rows, start, end):
-        return {'fy': end.year, 'start': (start + timedelta(days=1)).isoformat(),
+        return {'fy': fy_label(end), 'start': (start + timedelta(days=1)).isoformat(),
                 'end': end.isoformat(), 'days': (end - start).days,
                 'complete': not rows[-1]['expected'], 'quarters': label(rows, start)}
 
@@ -256,7 +284,7 @@ PRICE_YEARS = 5
 
 def prices(ticker):
     path = CACHE / 'prices' / f'{ticker}.json'
-    if REFRESH or not path.exists():
+    if REFRESH or UPDATE or not path.exists():
         if OFFLINE:
             return None
         url = (f'https://query1.finance.yahoo.com/v8/finance/chart/{ticker}'
@@ -331,10 +359,12 @@ def major_filings(sub, cik, fy_ends, weekly, since, events_since):
         p = D(period)
         fy_end = next(e for e in ends if e >= p - timedelta(days=3))
         prev = max([e for e in ends if e < fy_end] or [fy_end - timedelta(days=365)])
-        return fy_end.year, max(1, min(4, round((p - prev).days / 91.3)))
+        return fy_label(fy_end), max(1, min(4, round((p - prev).days / 91.3)))
 
     # period ends of quarterly and annual reports, for matching an earnings release to its quarter
     period_ends = sorted({r['reportDate'] for r in rows if r['form'] in ('10-K', '10-Q') and r['reportDate']})
+    # quarters not yet reported: one fiscal year after the same quarter's end a year earlier
+    projected = {next_year(D(e), weekly).isoformat() for e in period_ends}
     # quarter ends not yet reported (projected) also count: an earnings release precedes its 10-Q
     out, events = [], []
     for r in rows:
@@ -366,7 +396,7 @@ def major_filings(sub, cik, fy_ends, weekly, since, events_since):
             if '2.02' in items:
                 prior = [e for e in period_ends if e < filed]
                 # a release can precede the 10-Q/10-K of its quarter: use the latest quarter end before it
-                q_ends = sorted(set(prior) | {e.isoformat() for e in quarter_ends(ends, weekly) if e.isoformat() < filed})
+                q_ends = sorted(set(prior) | {e for e in projected if e < filed})
                 if q_ends:
                     pe = q_ends[-1]
                     fy, q = fiscal(pe)
@@ -389,23 +419,6 @@ def major_filings(sub, cik, fy_ends, weekly, since, events_since):
     last = {(e['fy'], e['q']): e for e in events}
     events = [e for e in events if last[(e['fy'], e['q'])] is e]
     return {'since': since, 'covered': covered, 'rows': out}, events
-
-
-def quarter_ends(fy_ends, weekly):
-    """Quarter ends implied by fiscal year ends (13-week or calendar-month quarters)."""
-    out = []
-    for a, b in zip(fy_ends, fy_ends[1:]):
-        for k in (1, 2, 3):
-            if weekly:
-                out.append(a + timedelta(weeks=12 * k))  # 12/12/12/16-week quarters
-            else:
-                m = a.month + 3 * k
-                y = a.year + (m - 1) // 12
-                m = (m - 1) % 12 + 1
-                first_next = date(y + (m == 12), m % 12 + 1, 1)
-                out.append(first_next - timedelta(days=1))
-        out.append(b)
-    return out
 
 
 # ---------------------------------------------------------------------------------------------
@@ -487,10 +500,18 @@ def earnings_actuals(facts, events, fy_ends):
 def build():
     today = date.today()
     out, defs = [], {}
-    for ticker, cik, name in COMPANIES:
+    for ticker, name in COMPANIES:
+        cik = cik_of(ticker)
+        if cik is None:
+            print(f'{ticker}: CIK not found, skipped')
+            continue
         c10 = f'{cik:010d}'
-        sub = fetch_json(f'https://data.sec.gov/submissions/CIK{c10}.json', f'sub_{c10}.json')
-        facts = fetch_json(f'https://data.sec.gov/api/xbrl/companyfacts/CIK{c10}.json', f'cf_{c10}.json')
+        try:
+            sub = fetch_json(f'https://data.sec.gov/submissions/CIK{c10}.json', f'sub_{c10}.json', live=True)
+            facts = fetch_json(f'https://data.sec.gov/api/xbrl/companyfacts/CIK{c10}.json', f'cf_{c10}.json', live=True)
+        except FileNotFoundError:
+            print(f'{ticker}: not cached, skipped (offline)')
+            continue
         cal = fiscal_calendar(sub, cik, today)
         tenks = cal.pop('tenks')
         link = cal.pop('link')
@@ -512,7 +533,7 @@ def build():
             'shares': dei_latest(facts, 'EntityCommonStockSharesOutstanding', latest['accn']),
             'float': dei_latest(facts, 'EntityPublicFloat', latest['accn']),
             'edgar': f'https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={c10}&type=10-K',
-            'tenks': [{'fy': D(k['end']).year, 'end': k['end'], 'filed': k['filed'], 'accn': k['accn'],
+            'tenks': [{'fy': fy_label(k['end']), 'end': k['end'], 'filed': k['filed'], 'accn': k['accn'],
                        'url': link(k), 'statements': filing_statements(cik, k, defs)} for k in tenks],
             'financials': fin,
             'prices': prices(ticker),

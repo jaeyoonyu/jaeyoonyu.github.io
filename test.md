@@ -15,7 +15,7 @@ title: "Test"
 <span style="font-size:.8em;opacity:.75">&nbsp;Fifty large or well-known U.S. IPOs since 2010, from GM and Tesla to Anthropic: confidential drafts, S-1, price ranges, market cap and new shares, lock-up expirations, and the first year of trading.</span></p>
 
 <p><a href="/capital-markets/" target="_blank" rel="noopener" style="display:inline-block;padding:.45em 1em;border-radius:8px;background:#3333b3;color:#fff;font-weight:700;text-decoration:none">🏛️ Capital Markets: Companies in Their SEC Filings ↗</a>
-<span style="font-size:.8em;opacity:.75">&nbsp;Walmart, Costco, Oracle and United Airlines from their 10-K XBRL data: company profile, key financials for three fiscal years, and fiscal calendars (quarter ends, year ends, filing dates).</span></p>
+<span style="font-size:.8em;opacity:.75">&nbsp;Walmart, Costco, Oracle, United Airlines, Papa John's, Domino's, Deckers, Crocs and Nike from their SEC filings: an overview, financial statements with their XBRL elements, segment revenue, stock price with earnings releases, shares outstanding, fiscal calendars and major filings.</span></p>
 
 Materials being tested before they move to a course page.
 

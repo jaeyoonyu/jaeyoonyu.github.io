@@ -368,7 +368,7 @@ function renderOverview() {
 
   $('#view').innerHTML = `
     <section>
-      <h2>The four companies at a glance</h2>
+      <h2>The companies at a glance</h2>
       <p class="lede">Each company's latest fiscal year, from its most recent Form 10-K. Net income is the amount attributable to the company's shareholders. The fiscal years end on different dates, so the columns cover different twelve-month periods. Click a company to open its page.</p>
       <p class="unit">$ in millions</p>
       <div class="tablewrap"><table class="glance"><thead><tr><th>Company</th><th style="text-align:left">Latest fiscal year</th><th>Total<br>revenues</th><th>Operating<br>income</th><th>Operating<br>margin</th><th>Net<br>income</th><th>Net<br>margin</th><th>Total<br>assets</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -377,11 +377,6 @@ function renderOverview() {
       <h3>Size compared, latest fiscal year</h3>
       <figure><svg id="bars" role="img" aria-label="Total revenues, net income, total assets and operating cash flow for each company, latest fiscal year"></svg>
       <figcaption>Each panel has its own scale. Amounts in billions of dollars; the table above has the exact figures.</figcaption></figure>
-    </section>
-    <section>
-      <h3>Fiscal years compared</h3>
-      <p class="lede">Companies choose their own fiscal year. The same calendar year holds a different set of quarter ends, and a different fiscal year end, for each of them. Click a row to open that company.</p>
-      <figure><svg id="cmp" role="img"></svg><figcaption id="cmp-cap"></figcaption></figure>
     </section>
     <section>
       <h3>From year end to annual report</h3>
@@ -394,7 +389,6 @@ function renderOverview() {
     e.preventDefault(); go({view: 'company', co: tr.dataset.t});
   });
   drawBars();
-  renderCompare();
 }
 
 function drawBars() {
@@ -681,6 +675,7 @@ function marketSection(c) {
     <figure><svg id="px" role="img" aria-label="${esc(c.name)} weekly closing stock price over five years with earnings release dates"></svg>
     <figcaption>Source: Yahoo Finance, weekly closes adjusted for stock splits but not for dividends. Actual results: SEC XBRL.</figcaption></figure>
     <details class="table"><summary>Show the earnings releases as a table</summary>${earningsTable(c)}</details>
+    <p class="more">What analysts expected: <a href="https://finance.yahoo.com/quote/${c.ticker}/analysis/" target="_blank" rel="noopener">${c.ticker} analyst estimates on Yahoo Finance ↗</a> (consensus revenue and EPS, recent quarters' surprises). This page shows actual results only.</p>
   </section>
   <section>
     <h3>Shares outstanding</h3>
@@ -925,62 +920,6 @@ function drawCalendar(c) {
       }
     });
   });
-}
-
-// ------------------------------------------------------------------ comparison figure (all companies, one calendar year)
-function renderCompare() {
-  const svg = $('#cmp');
-  svg.innerHTML = '';
-  const year = Number(TODAY.slice(0, 4));
-  const W = 1000, L = 170, R = 24, top = 34, rowH = 66;
-  const H = top + COS.length * rowH + 40;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.setAttribute('aria-label', `Quarter ends and fiscal year ends in calendar ${year} for ${COS.map(c => c.name).join(', ')}`);
-  const t0 = day(`${year}-01-01`) - 1, t1 = day(`${year}-12-31`);
-  const x = s => L + (day(s) - t0) / (t1 - t0) * (W - L - R);
-  const axisY = top + COS.length * rowH;
-
-  // month grid
-  for (let m = 1; m <= 12; m++) {
-    const s = `${year}-${String(m).padStart(2, '0')}-01`;
-    const xx = x(s) - (W - L - R) / (t1 - t0);
-    el('line', {x1: xx, x2: xx, y1: top - 6, y2: axisY + 5, stroke: 'var(--hair)'}, svg);
-    el('text', {x: xx + 3, y: axisY + 18, 'font-size': 11, class: 't3'}, svg, MON[m - 1]);
-  }
-  el('line', {x1: x(`${year}-12-31`), x2: x(`${year}-12-31`), y1: top - 6, y2: axisY + 5, stroke: 'var(--hair)'}, svg);
-  el('line', {x1: L, x2: W - R, y1: axisY, y2: axisY, stroke: 'var(--rule)'}, svg);
-  el('text', {x: L, y: 14, 'font-size': 13, 'font-weight': 700}, svg, `Calendar ${year}`);
-
-  const xt = x(TODAY);
-  el('line', {x1: xt, x2: xt, y1: top - 6, y2: axisY, stroke: 'var(--ink2)', 'stroke-width': 1.5, 'stroke-dasharray': '6 4'}, svg);
-  el('text', {x: xt - 4, y: axisY + 32, 'text-anchor': 'end', 'font-size': 11, class: 't2'}, svg, `Today, ${fmtShort(TODAY)}`);
-
-  COS.forEach((c, i) => {
-    const y = top + i * rowH + 30;
-    const sel = false;
-    const row = el('g', {class: 'rowlink'}, svg);
-    el('rect', {x: 0, y: y - 30, width: L - 10, height: rowH, fill: 'transparent'}, row);
-    el('text', {x: 0, y: y + 1, 'font-size': 14, 'font-weight': sel ? 700 : 400, class: 'rl'}, row, c.name);
-    el('text', {x: 0, y: y + 17, 'font-size': 11, class: 't3'}, row, `FY ends ${c.calendar.weekly ? 'late ' + MON[ymd(c.tenks[0].end)[1] - 1] + ' (52/53 wk)' : fmtShort(c.tenks[0].end)}`);
-    row.onclick = () => go({view: 'company', co: c.ticker});
-    el('line', {x1: L, x2: W - R, y1: y, y2: y, stroke: sel ? 'var(--accent-light)' : 'var(--rule)', 'stroke-width': sel ? 2 : 1}, svg);
-
-    c.calendar.years.forEach(fy => fy.quarters.forEach((q, qi) => {
-      if (day(q.end) <= t0 || day(q.end) > t1) return;
-      const fyend = qi === fy.quarters.length - 1;
-      const xe = x(q.end);
-      const g = el('g', {}, svg);
-      el('circle', {cx: xe, cy: y, r: fyend ? 9 : 5, class: 'mk', fill: q.expected ? '#fff' : (fyend ? 'var(--accent-dark)' : 'var(--accent)'),
-        stroke: q.expected ? 'var(--accent)' : '#fff', 'stroke-width': 2}, g);
-      el('text', {x: xe, y: y - 15, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': fyend ? 700 : 400, class: fyend ? '' : 't2'}, g,
-        fyend ? `FY${String(fy.fy).slice(2)} end` : q.q);
-      el('text', {x: xe, y: y + 24, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': fyend ? 700 : 400, class: fyend ? '' : 't3'}, g, fmtShort(q.end));
-      el('rect', {x: xe - 14, y: y - 14, width: 28, height: 28, fill: 'transparent'}, g);
-      hover(g, `<b>${esc(c.name)}: ${fyend ? 'fiscal year end' : 'quarter end'}</b><br>${fmtLong(q.end)} · fiscal ${fy.fy}, ${q.q}<br>` +
-        (q.expected ? `${q.form} not yet filed` : `${q.form} filed ${fmtDate(q.filed)}`));
-    }));
-  });
-  $('#cmp-cap').textContent = `Large dark dots are fiscal year ends; small dots are the ends of the other quarters (labeled by fiscal quarter). Open dots are not yet reported (dates projected from the prior year's calendar). Data as of ${fmtLong(TODAY)}.`;
 }
 
 // ------------------------------------------------------------------ footer and start
