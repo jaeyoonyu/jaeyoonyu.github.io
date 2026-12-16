@@ -55,7 +55,22 @@ def statement_reports(filing_summary_xml):
     return [found[k] for k, _ in KINDS if k in found]
 
 
-SMALL = {'of', 'and', 'the', 'in', 'to', 'for', 'on'}
+SMALL = {'of', 'and', 'the', 'in', 'to', 'for', 'on', 'a', 'an', 'or', 'by', 'at', 'from', 'with', 'vs'}
+ACRONYMS = {'us', 'u.s.', 'gaap', 'ceo', 'llc', 'ii', 'iii', 'iv', 'ppe'}
+
+
+def unshout(t):
+    """Title case for a title some filers write in capitals ("ACCRUED LIABILITIES")."""
+    if not t.isupper():  # still lower the small words of "Consolidated Statements Of Income"
+        return re.sub(r'(?<=\S )(Of|And|The|In|To|For|On)(?= )', lambda m: m.group(1).lower(), t)
+
+    def word(i, w):
+        if w in ACRONYMS:
+            return w.upper()
+        if i and w in SMALL:
+            return w
+        return '-'.join(p[:1].upper() + p[1:] for p in w.split('-'))
+    return ' '.join(word(i, w) for i, w in enumerate(t.lower().split()))
 DEFREF = re.compile(r"defref_([A-Za-z0-9\-]+?)_(\w+)'")
 
 
@@ -74,8 +89,7 @@ def parse_report(r_html):
     parts = [p.strip() for p in tl.xpath('.//strong')[0].itertext() if p.strip()]
     title = re.sub(r'\s+-\s+USD \(\$\)\s*$', '', parts[0]).strip()
     units = parts[1] if len(parts) > 1 else ''
-    if title.isupper():  # some filers title their statements in capitals
-        title = ' '.join(w if i and w in SMALL else w.capitalize() for i, w in enumerate(title.lower().split()))
+    title = unshout(title)
 
     # column headers: one row of dates, or a row of period groups ("12 Months Ended") over a row of dates
     head = [tr for tr in trs if tr.xpath('./th')]
@@ -193,15 +207,18 @@ def notes_index(filing_summary_xml):
     for r in reps:
         if r.findtext('MenuCategory') == 'Notes':
             n = {'t': r.findtext('ShortName').strip(), 'r': r.findtext('HtmlFileName'), 'pol': [], 'tab': [], 'det': []}
+            n['key'] = n['t'].lower()
             notes.append(n)
             by_role[r.findtext('Role')] = n
     by_title = sorted(notes, key=lambda n: -len(n['t']))  # longest title first: "Leases" vs "Leases - Lessor"
 
     def owner(short):
-        base = re.sub(r'\s*\((Policies|Tables|Details)\)\s*$', '', short)
+        base = re.sub(r'\s*\((Policies|Tables|Details)\)\s*$', '', short, flags=re.I)
+        low = base.lower()
         for n in by_title:
-            if base == n['t'] or base.startswith(n['t'] + ' - ') or base.startswith(n['t'] + ' ('):
-                return n, base[len(n['t']):].lstrip(' -') or None
+            k = n['key']
+            if low == k or low.startswith(k + ' - ') or low.startswith(k + ' ('):
+                return n, base[len(k):].lstrip(' -') or None
         return None, None
 
     for r in reps:
@@ -222,4 +239,8 @@ def notes_index(filing_summary_xml):
             if rest is None:
                 rest = owner(short)[1]
             n['det'].append([rest or re.sub(r'\s*\(Details\)\s*$', '', short), f])
+    for n in notes:
+        del n['key']
+        n['t'] = unshout(n['t'])
+        n['det'] = [[unshout(t), f] for t, f in n['det']]
     return notes
