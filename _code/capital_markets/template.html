@@ -189,6 +189,24 @@ table.filings td.n, table.filings th.n { text-align: right; font-variant-numeric
 table.filings td.form { font-weight: 600; white-space: nowrap; }
 table.filings tr.k10 td { background: var(--tint); }
 .empty { color: var(--ink2); font-size: .9rem; margin-top: 10px; }
+table.notelist { border-collapse: collapse; font-size: .9rem; margin-top: 12px; width: 100%; }
+table.notelist th, table.notelist td { padding: 5px 12px; text-align: left; vertical-align: top; }
+table.notelist th:first-child, table.notelist td:first-child { padding-left: 0; }
+table.notelist thead th { border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--ink); font-weight: 600; white-space: nowrap; }
+table.notelist thead th .d { display: block; font-weight: 400; color: var(--ink3); font-size: .8rem; }
+table.notelist { border-bottom: 1.5px solid var(--ink); }
+table.notelist .num { display: inline-block; min-width: 1.6em; color: var(--ink3); font-variant-numeric: tabular-nums; }
+table.notelist td.note { padding-left: 0; }
+table.notelist tr.dets ul { padding-left: 1.6em !important; }
+table.notelist td.rs { white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.notelist td.rs a + a { margin-left: 8px; }
+table.notelist button.sched { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; }
+table.notelist tr.dets td { padding-top: 0; padding-bottom: 10px; }
+table.notelist tr.dets ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 32px; font-size: .85rem; }
+table.notelist tr.dets li { break-inside: avoid; padding: 2px 0; color: var(--ink2); }
+table.notelist tr.dets li a { margin-right: 6px; font-variant-numeric: tabular-nums; }
+.other-disc { font-size: .85rem; color: var(--ink2); margin-top: 10px; }
+@media (max-width: 700px) { table.notelist tr.dets ul { columns: 1; } }
 
 /* ---- statements ---- */
 .stmt-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; margin-top: 20px; align-items: start; }
@@ -578,6 +596,47 @@ function renderFilings(c) {
 const DTYPE = {'xbrli:monetaryItemType': 'Monetary (dollars)', 'dtr-types:perShareItemType': 'Per share', 'xbrli:sharesItemType': 'Shares',
   'num:perShareItemType': 'Per share', 'xbrli:pureItemType': 'Pure number', 'xbrli:stringItemType': 'Text'};
 
+// ------------------------------------------------------------------ notes to the financial statements
+// XBRL items the SEC lists among the notes that are not footnotes to the financial statements
+const NOT_FS_NOTE = /insider trading|cybersecurity|pay versus performance|pay vs\.? performance|clawback|erroneously awarded/i;
+
+function notesSection(c, tk) {
+  const head = `<h3>Notes to the financial statements</h3>`;
+  if (!tk.notes) return `<section>${head}<p class="empty">The notes of this 10-K are not loaded on this page yet. Read them in the <a href="${tk.url}" target="_blank" rel="noopener">fiscal ${tk.fy} 10-K ↗</a>.</p></section>`;
+  const R = f => `<a href="${tk.rbase}${f}" target="_blank" rel="noopener" title="SEC rendering: ${f}">${f.replace('.htm', '')}</a>`;
+  const fs = tk.notes.filter(n => !NOT_FS_NOTE.test(n.t)), other = tk.notes.filter(n => NOT_FS_NOTE.test(n.t));
+  const rows = fs.map((n, i) => {
+    const dets = n.det.length
+      ? `<button class="sched" data-n="${i}" aria-expanded="false">${n.det.length} schedule${n.det.length > 1 ? 's' : ''} ▸</button>`
+      : '<span class="sub">—</span>';
+    return `<tbody><tr>
+        <td class="note"><span class="num">${i + 1}</span><a href="${tk.rbase}${n.r}" target="_blank" rel="noopener">${esc(n.t)}</a></td>
+        <td class="rs">${R(n.r)}</td>
+        <td class="rs">${n.pol.map(R).join('') || '<span class="sub">—</span>'}</td>
+        <td class="rs">${n.tab.map(R).join('') || '<span class="sub">—</span>'}</td>
+        <td class="rs">${dets}</td>
+      </tr>${n.det.length ? `<tr class="dets" id="dets-${i}" hidden><td colspan="5"><ul>${n.det.map(([t, f]) => `<li>${R(f)}${esc(t)}</li>`).join('')}</ul></td></tr>` : ''}</tbody>`;
+  }).join('');
+  return `<section>
+    ${head}
+    <p class="lede">The ${fs.length} notes of ${esc(c.name)}'s fiscal ${tk.fy} 10-K as the SEC renders them from the XBRL data (the R pages). Each note is tagged at four levels: the whole note as one block of text, its accounting policies, each of its tables as a block, and every number in it, grouped into detail schedules. Click a note to read it; open the schedules to see its numbers one fact at a time.</p>
+    <div class="tablewrap"><table class="notelist">
+      <thead><tr><th>Note</th><th>Text<span class="d">Level 1</span></th><th>Policies<span class="d">Level 2</span></th><th>Tables<span class="d">Level 3</span></th><th>Details<span class="d">Level 4</span></th></tr></thead>
+      ${rows}
+    </table></div>
+    ${other.length ? `<p class="other-disc">Also tagged in XBRL, but outside the financial statements: ${other.map(n => `<a href="${tk.rbase}${n.r}" target="_blank" rel="noopener">${esc(n.t)}</a>`).join(' · ')}.</p>` : ''}
+  </section>`;
+}
+
+function wireNotes() {
+  $('#view').querySelectorAll('table.notelist button.sched').forEach(b => b.onclick = () => {
+    const row = $('#dets-' + b.dataset.n), open = row.hidden;
+    row.hidden = !open;
+    b.setAttribute('aria-expanded', String(open));
+    b.textContent = b.textContent.replace(open ? '▸' : '▾', open ? '▾' : '▸');
+  });
+}
+
 function renderStatements() {
   const c = co();
   const tk = c.tenks.find(t => t.fy === S.fy) || c.tenks[0];
@@ -628,7 +687,9 @@ function renderStatements() {
       <span><span class="lbl">Form 10-K</span><span class="seg" id="fys">${c.tenks.map(t => `<button aria-pressed="${t.fy === S.fy}" data-y="${t.fy}">Fiscal ${t.fy}</button>`).join('')}</span></span>
       <label class="check"><input type="checkbox" id="tags" ${S.tags ? 'checked' : ''}> Show XBRL elements</label>
     </div>
-    <div class="stmt-grid"><div>${main}</div><aside class="elem" id="elem"></aside></div>`;
+    <div class="stmt-grid"><div>${main}</div><aside class="elem" id="elem"></aside></div>
+    ${notesSection(c, tk)}`;
+  wireNotes();
   $('#kinds').querySelectorAll('button').forEach(b => b.onclick = () => go({kind: b.dataset.k}));
   $('#fys').querySelectorAll('button').forEach(b => b.onclick = () => go({fy: Number(b.dataset.y)}));
   $('#tags').onchange = e => { S.tags = e.target.checked; renderStatements(); };
@@ -668,6 +729,8 @@ function renderElement(c, st) {
 }
 
 // ------------------------------------------------------------------ segment revenue
+const segNote = tk => (tk.notes || []).find(n => /segment/i.test(n.t)) || (tk.notes || []).find(n => /revenue/i.test(n.t));
+
 function segmentSection(c) {
   const g = c.segments;
   if (!g) return `<section><h3>Revenue by segment</h3><p class="empty">Segment revenue for ${esc(c.name)} is not loaded on this page yet. It is in the segment note of the <a href="${c.tenks[0].url}" target="_blank" rel="noopener">fiscal ${c.tenks[0].fy} 10-K ↗</a>.</p></section>`;
@@ -679,7 +742,7 @@ function segmentSection(c) {
   const recon = tot.map((t, i) => t == null ? null : t - sum(i));
   const hasRecon = recon.some(v => v != null && Math.abs(v) >= 0.5e6);
   const share = v => (v == null || !tot[0]) ? '—' : (v / tot[0] * 100).toFixed(1) + '%';
-  const line = (label, vals, cls = '', title = '') => `<tr class="row ${cls}"><td${title ? ` title="${esc(title)}"` : ''}>${label}</td>${vals.map((v, i) => `<td class="n${i === 0 ? ' latest' : ''}">${fmtMil(v)}</td>`).join('')}<td class="n chg">${share(vals[0])}</td><td class="n chg">${pct(vals[0], vals[1])}</td></tr>`;
+  const line = (label, vals, cls = '', title = '') => `<tr class="row ${cls}"><td${title ? ` title="${esc(title)}"` : ''}>${label}</td>${vals.map((v, i) => `<td class="n${i === 0 ? ' latest' : ''}">${fmtMil(v)}</td>`).join('')}<td class="n chg">${share(vals[0])}</td><td class="n chg">${cls === 'recon' ? '—' : pct(vals[0], vals[1])}</td></tr>`;
   const geo = g.basis === 'geography', prod = g.basis === 'product';
   const what = geo ? 'geographic area' : prod ? 'product or service' : 'segment';
   const head = `<tr><th style="text-align:left">${geo ? 'Geographic area' : prod ? 'Product or service' : 'Segment'}</th>${c.tenks.slice(0, n).map((t, i) => `<th class="${i === 0 ? 'latest' : ''}">Fiscal ${t.fy}<span class="d">${fmtDate(t.end)}</span></th>`).join('')}<th>Share<span class="d">fiscal ${k.fy}</span></th><th>Change<span class="d">${k.fy} vs. ${k.fy - 1}</span></th></tr>`;
@@ -693,7 +756,7 @@ function segmentSection(c) {
       : `Revenue of each reportable segment, from the segment note of the fiscal ${k.fy} Form 10-K. Hover a segment for ${esc(c.name)}'s own description of it.`}</p>
     <p class="unit">$ in millions</p>
     <div class="tablewrap"><table class="fin segtab"><thead>${head}</thead><tbody>${body}</tbody></table></div>
-    <div class="notes">${hasRecon ? `<p>* Computed: total revenues minus the sum of the ${prod ? 'rows above' : what + 's'}.</p>` : ''}<p>XBRL: <code>${esc(g.concept)}</code> on <code>${esc(g.axis)}</code>, from the <a href="${g.src}" target="_blank" rel="noopener">fiscal ${k.fy} 10-K</a>.</p></div>
+    <div class="notes">${hasRecon ? `<p>* Computed: total revenues minus the sum of the ${prod ? 'rows above' : what + 's'}.</p>` : ''}<p>XBRL: <code>${esc(g.concept)}</code> on <code>${esc(g.axis)}</code>, from the <a href="${g.src}" target="_blank" rel="noopener">fiscal ${k.fy} 10-K</a>.${segNote(k) ? ` The note itself: <a href="${k.rbase}${segNote(k).r}" target="_blank" rel="noopener">${esc(segNote(k).t)} (${segNote(k).r.replace('.htm', '')}) ↗</a>.` : ''}</p></div>
   </section>`;
 }
 

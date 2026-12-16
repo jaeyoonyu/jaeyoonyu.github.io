@@ -448,6 +448,16 @@ def major_filings(sub, cik, fy_ends, weekly, since, events_since):
 # ---------------------------------------------------------------------------------------------
 # Face financial statements of each 10-K
 
+def filing_notes(cik, k):
+    """The 10-K's notes and their R pages (statements.notes_index), or None if not fetched."""
+    acc = k['accn'].replace('-', '')
+    try:
+        return ST.notes_index(fetch(f'https://www.sec.gov/Archives/edgar/data/{cik}/{acc}/FilingSummary.xml',
+                                    f'{acc}/FilingSummary.xml'))
+    except FileNotFoundError:
+        return None
+
+
 def filing_statements(cik, k, defs):
     acc = k['accn'].replace('-', '')
     base = f'https://www.sec.gov/Archives/edgar/data/{cik}/{acc}/'
@@ -563,7 +573,9 @@ def build():
             'float': dei_latest(facts, 'EntityPublicFloat', latest['accn']),
             'edgar': f'https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={c10}&type=10-K',
             'tenks': [{'fy': fy_label(k['end']), 'end': k['end'], 'filed': k['filed'], 'accn': k['accn'],
-                       'url': link(k), 'statements': filing_statements(cik, k, defs)} for k in tenks],
+                       'url': link(k), 'statements': filing_statements(cik, k, defs),
+                       'rbase': f'https://www.sec.gov/Archives/edgar/data/{cik}/{k["accn"].replace("-", "")}/',
+                       'notes': filing_notes(cik, k)} for k in tenks],
             'financials': fin,
             'prices': prices(ticker),
             'sharesHist': shares_hist,
