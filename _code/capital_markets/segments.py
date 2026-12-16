@@ -109,6 +109,7 @@ def segment_revenue(instance_bytes, fy_ends, lab):
                 rows.append({'member': m, 'label': info.get('label') or camel(m), 'doc': info.get('doc'),
                              'values': [vals.get(e) for e in fy_ends]})
             rows = [r for r in rows if not is_subtotal(r, rows)]
+            rows = drop_overlaps(rows, totals[0])
             return {'basis': basis, 'axis': axis, 'concept': 'us-gaap:' + concept,
                     'ends': fy_ends, 'rows': rows, 'totals': totals}
     return None
@@ -126,3 +127,17 @@ def subset_sums(vals):
     for x in vals:
         sums |= {t + x for t in sums}
     return sums
+
+
+def drop_overlaps(rows, total):
+    """Rows that overshoot the total include a component of another row (United: "ancillary fees",
+    part of passenger revenue). Keep the largest set of rows that adds up to the total."""
+    vals = [r['values'][0] or 0 for r in rows]
+    if not total or sum(vals) <= total + 0.5e6 or len(rows) > 12:
+        return rows
+    best = None
+    for mask in range(1, 1 << len(rows)):
+        pick = [i for i in range(len(rows)) if mask >> i & 1]
+        if abs(sum(vals[i] for i in pick) - total) < 0.5e6 and (best is None or len(pick) > len(best)):
+            best = pick
+    return [rows[i] for i in best] if best else rows
