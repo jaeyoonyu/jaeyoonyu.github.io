@@ -20,6 +20,7 @@ are not fetched again. --refresh ignores the cache.
 The data is embedded in the page, so the page is one file that works offline.
 """
 import json
+import re
 import os
 import sys
 import time
@@ -460,6 +461,11 @@ def filing_statements(cik, k, defs):
             st, d = ST.parse_report(fetch(base + rfile, f'{acc}/{rfile}'))
         except FileNotFoundError:
             continue
+        # "Statements of Consolidated Operations (uah)": a combined filer's entity suffix
+        st['title'] = re.sub(r'\s*\((?:[a-z]{2,5}|[A-Z]{2,5})\)$', '', st['title'])
+        # a leading "Income Statement [Abstract]" heading row adds nothing
+        while st['rows'] and st['rows'][0].get('abstract') and st['rows'][0]['label'].endswith('[Abstract]'):
+            st['rows'].pop(0)
         ST.mark_grand_totals(kind, st['rows'])
         defs.update({c: v for c, v in d.items() if c not in defs})
         reports.append(dict(st, kind=kind, src=base + rfile))
