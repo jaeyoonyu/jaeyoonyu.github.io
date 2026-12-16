@@ -180,3 +180,46 @@ def mark_grand_totals(kind, rows):
         if cash:
             cash[-1]['grand'] = True
     return rows
+
+
+def notes_index(filing_summary_xml):
+    """The 10-K's notes as the SEC renders them, each with the reports that hang off it:
+    [{t: title, r: R file of the note's text block (Level 1), pol: [R], tab: [R] (Level 3 tables),
+      det: [[short name, R]] (Level 4 details)}]. Policies and tables name their note by ParentRole;
+    details only by their short name ("<note title> - <schedule> (Details)")."""
+    root = ET.fromstring(filing_summary_xml)
+    reps = [r for r in root.find('MyReports') if r.findtext('HtmlFileName')]
+    notes, by_role = [], {}
+    for r in reps:
+        if r.findtext('MenuCategory') == 'Notes':
+            n = {'t': r.findtext('ShortName').strip(), 'r': r.findtext('HtmlFileName'), 'pol': [], 'tab': [], 'det': []}
+            notes.append(n)
+            by_role[r.findtext('Role')] = n
+    by_title = sorted(notes, key=lambda n: -len(n['t']))  # longest title first: "Leases" vs "Leases - Lessor"
+
+    def owner(short):
+        base = re.sub(r'\s*\((Policies|Tables|Details)\)\s*$', '', short)
+        for n in by_title:
+            if base == n['t'] or base.startswith(n['t'] + ' - ') or base.startswith(n['t'] + ' ('):
+                return n, base[len(n['t']):].lstrip(' -') or None
+        return None, None
+
+    for r in reps:
+        cat, short, f = r.findtext('MenuCategory'), (r.findtext('ShortName') or '').strip(), r.findtext('HtmlFileName')
+        if cat not in ('Policies', 'Tables', 'Details'):
+            continue
+        n = by_role.get(r.findtext('ParentRole'))
+        rest = None
+        if n is None:
+            n, rest = owner(short)
+        if n is None:
+            continue
+        if cat == 'Policies':
+            n['pol'].append(f)
+        elif cat == 'Tables':
+            n['tab'].append(f)
+        else:
+            if rest is None:
+                rest = owner(short)[1]
+            n['det'].append([rest or re.sub(r'\s*\(Details\)\s*$', '', short), f])
+    return notes
