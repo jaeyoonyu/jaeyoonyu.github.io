@@ -23,6 +23,7 @@ REVENUE = ['Revenues', 'RevenueFromContractWithCustomerExcludingAssessedTax',
            'RevenueFromContractWithCustomerIncludingAssessedTax', 'SalesRevenueNet']
 SEGMENT_AXIS = 'us-gaap:StatementBusinessSegmentsAxis'
 GEO_AXIS = 'srt:StatementGeographicalAxis'
+PRODUCT_AXIS = 'srt:ProductOrServiceAxis'
 OK_EXTRA = {('srt:ConsolidationItemsAxis', 'us-gaap:OperatingSegmentsMember')}
 
 
@@ -55,7 +56,7 @@ def camel(name):
 
 
 def segment_revenue(instance_bytes, fy_ends, lab):
-    """Revenue by segment (or by geographic area) for the fiscal years ending on fy_ends (newest first)."""
+    """Revenue by segment (or by geographic area, or by product or service) for the fiscal years ending on fy_ends (newest first)."""
     root = etree.fromstring(instance_bytes)
     ctx = {}
     for c in root.iter(XI + 'context'):
@@ -93,7 +94,8 @@ def segment_revenue(instance_bytes, fy_ends, lab):
             out.setdefault(concept, {}).setdefault(mem[0], {})[end] = v
         return out
 
-    for axis, basis in ((SEGMENT_AXIS, 'segment'), (GEO_AXIS, 'geography')):
+    # single-segment companies: by geographic area, else by product or service (United: passenger, cargo, other)
+    for axis, basis in ((SEGMENT_AXIS, 'segment'), (GEO_AXIS, 'geography'), (PRODUCT_AXIS, 'product')):
         found = by_axis(axis)
         for concept in REVENUE:
             members = found.get(concept, {})

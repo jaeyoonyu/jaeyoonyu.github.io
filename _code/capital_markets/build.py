@@ -481,9 +481,8 @@ def segment_table(cik, k, fy_ends):
             break
         except (FileNotFoundError, urllib.error.HTTPError):
             continue
-    seg = SG.segment_revenue(inst, fy_ends, SG.labels(lab))
-    if seg:
-        seg['src'] = f'https://www.sec.gov/ix?doc=/Archives/edgar/data/{cik}/{acc}/{k["doc"]}'
+    seg = SG.segment_revenue(inst, fy_ends, SG.labels(lab)) or {'basis': 'none'}  # read, but no breakdown
+    seg['src'] = f'https://www.sec.gov/ix?doc=/Archives/edgar/data/{cik}/{acc}/{k["doc"]}'
     return seg
 
 
