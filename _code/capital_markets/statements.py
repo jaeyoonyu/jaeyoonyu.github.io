@@ -44,8 +44,14 @@ def statement_reports(filing_summary_xml):
         if rep.findtext('MenuCategory') != 'Statements':
             continue
         kind = classify(rep.findtext('ShortName') or '')
+        if kind == 'ci' and 'is' not in found and 'ci' not in found:
+            # one combined statement titled "comprehensive income" (Deckers): it holds the income
+            # statement, so it stands in for one unless a separate income statement follows
+            found['ci'] = ('is', rep.findtext('HtmlFileName'), rep.findtext('ShortName'), rep.findtext('Role'))
         if kind in dict(KINDS) and kind not in found:
             found[kind] = (kind, rep.findtext('HtmlFileName'), rep.findtext('ShortName'), rep.findtext('Role'))
+    if 'is' not in found and 'ci' in found:
+        found['is'] = found['ci']
     return [found[k] for k, _ in KINDS if k in found]
 
 
