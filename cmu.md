@@ -34,6 +34,7 @@ title: "CMU"
     <a href="https://help.anthology.com/blackboard/instructor/en/assessments/questions/reuse-questions/upload-or-import-questions.html" title="File format for uploading test questions" target="_blank" rel="noopener">Bb Question Import</a>
     <a href="https://connect.edu.mheducation.com/instructor/courses" title="McGraw Hill Connect instructor courses" target="_blank" rel="noopener">Connect</a>
     <a href="https://classlist.apps.cmich.edu/" title="Enrolled students by section" target="_blank" rel="noopener">Class List</a>
+    <a href="https://webgrades.apps.cmich.edu/" title="Submit final grades; after submission, Change Grades" target="_blank" rel="noopener">Web Grades</a>
     <a href="https://courseregistration.apps.cmich.edu/?academicTerm=2027500&amp;departments=ACC" title="ACC sections, term 2027500" target="_blank" rel="noopener">Course Registration (ACC)</a>
   </div>
   <div class="row"><span class="lbl">Pay &amp; Benefits</span>
