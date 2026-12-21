@@ -243,7 +243,7 @@ function segmentView(c) {
 }
 
 function render(c) {
-  const meta = `<p class="meta">${esc(c.ticker)} · ${esc(c.group)} · ${esc(c.legal)} · CIK <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${String(c.cik).padStart(10, '0')}&type=10-K" target="_blank" rel="noopener">${esc(c.cik)}</a> · ${esc(c.fye)} year end</p>`;
+  const meta = `<p class="meta">${esc(c.ticker)} · <a href="#ind/${slug(c.group)}" title="Open the industry view">${esc(c.group)}</a> · ${esc(c.legal)} · CIK <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${String(c.cik).padStart(10, '0')}&type=10-K" target="_blank" rel="noopener">${esc(c.cik)}</a> · ${esc(c.fye)} year end</p>`;
   const note = c.note ? `<p class="flag">${esc(c.note)}</p>` : '';
   const rel = (c.related || []).length ? `<p class="rel"><b>Related by merger or spin-off:</b> ${c.related.map(([t, why]) => {
     const o = DATA.find(x => x.ticker === t);
@@ -253,14 +253,181 @@ function render(c) {
   return `${nav(c)}<h1>${esc(c.name)}</h1>${meta}${note}${rel}${timelineView(c)}${trendView(c)}${keyFigures(c)}${segmentView(c)}${filingsView(c)}`;
 }
 
+// ---------- industry view ----------
+const slug = g => g.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const PAL = ['#1f4e79', '#c8371e', '#d9a521', '#2e7d4f', '#7a4b9c', '#e07b39', '#4a9bb5', '#b5485d', '#5f6b2f', '#3d3d3d', '#6fa8dc', '#a0522d', '#00897b', '#c2185b', '#7cb342', '#8a8378', '#455a64', '#f06292'];
+const bn = v => { if (v == null) return null; const a = Math.abs(v) / 1e9; return (v < 0 ? '−' : '') + a.toLocaleString('en-US', {minimumFractionDigits: a >= 1 ? 1 : 2, maximumFractionDigits: a >= 1 ? 1 : 2}); };
+const r2 = v => v == null ? null : v.toFixed(2);
+const pc = v => v == null ? null : (v * 100).toFixed(1) + '%';
+
+function latestRow(c) {
+  const L = c.latest; if (!L) return {};
+  const y = (c.trend || []).find(r => r.end === L.end) || {};
+  return {L, y, margin: L.rev && L.ni != null ? L.ni / L.rev : null, fcf: y.fcf ?? null,
+    lev: y.liab != null && y.assets ? y.liab / y.assets : null,
+    de: y.debt != null && y.eq > 0 ? y.debt / y.eq : null, negEq: y.debt != null && y.eq != null && y.eq <= 0};
+}
+
+function compareTable(cos, col) {
+  const cols = [['Company'], ['Ticker'], ['Latest 10-K'], ['Revenue', 'r'], ['Net income', 'r'], ['Net margin', 'r'], ['Free cash flow', 'r'], ['Total assets', 'r'], ['Liabilities / assets', 'r'], ['Debt / equity', 'r'], ['Public float', 'r']];
+  const cell = (label, v, txt, opt = {}) => `<td data-l="${label}" data-v="${v ?? ''}"${opt.neg ? ' class="neg"' : ''}${opt.title ? ` title="${esc(opt.title)}"` : ''}>${txt ?? `<span class="none">${opt.why ? `<span title="${esc(opt.why)}">—</span>` : '—'}</span>`}</td>`;
+  const rows = cos.map(c => {
+    const {L, y, margin, fcf, lev, de, negEq} = latestRow(c);
+    const per = c.timeline && c.timeline.first ? `<small>${c.timeline.first}–${c.stopped ? c.timeline.last : 'now'}</small>` : '';
+    const first = `<td data-v="${esc(c.name)}"><a href="#${esc(c.ticker)}"><i class="sw" style="background:${col[c.ticker]}"></i>${esc(c.name)}</a>${c.stopped ? ' <small>(no longer files)</small>' : ''}</td><td class="tk" data-l="Ticker" data-v="${esc(c.ticker)}">${esc(c.ticker)}</td>`;
+    if (!L) return `<tr data-t="${esc(c.ticker)}">${first}<td data-l="Latest 10-K" data-v="">${per || '<span class="none">none yet</span>'}</td>${'<td data-v=""><span class="none">—</span></td>'.repeat(8)}</tr>`;
+    const latest = `<td data-l="Latest 10-K" data-v="${L.end}"><a href="${esc(L.url)}" target="_blank" rel="noopener" title="Fiscal year ended ${esc(L.end)}, filed ${esc(L.filed)}">FY${L.fy}</a> ${per}</td>`;
+    return `<tr data-t="${esc(c.ticker)}"${c.stopped ? ' class="stop"' : ''}>${first}${latest}`
+      + cell('Revenue', L.rev, bn(L.rev), {why: 'Not tagged in a standard revenue element, or a split fiscal year'})
+      + cell('Net income', L.ni, bn(L.ni), {neg: L.ni < 0})
+      + cell('Net margin', margin, pc(margin), {neg: margin < 0})
+      + cell('Free cash flow', fcf, bn(fcf), {neg: fcf < 0, title: fcf != null ? `Operating cash flow ${bn(y.ocf)} − capex ${bn(y.capex)}` : '', why: L.fy < 2018 ? 'Latest 10-K is before FY2018' : 'Capital expenditures not tagged in a standard element'})
+      + cell('Total assets', L.assets, bn(L.assets))
+      + cell('Liabilities / assets', lev, r2(lev), {neg: lev > 1})
+      + cell('Debt / equity', negEq ? 1e9 : de, negEq ? 'neg. equity' : r2(de), {neg: negEq, why: 'No total debt tagged in standard elements'})
+      + cell('Public float', L.float, bn(L.float), {title: L.float_date ? 'As of ' + L.float_date : ''}) + '</tr>';
+  }).join('');
+  return `<div class="scroll"><table class="it"><thead><tr>${cols.map(([h], i) => `<th data-i="${i}">${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function coverageChart(cos, col) {
+  const Y0 = 1993, Y1 = 2027, L = 190, W = 1000, R = 14, RH = 24, TOP = 8, H = TOP + cos.length * RH + 26;
+  const yr = d => { const [y, m] = String(d).split('-'); return +y + ((+m || 1) - 1) / 12; };
+  const X = v => L + (Math.min(Math.max(v, Y0), Y1) - Y0) / (Y1 - Y0) * (W - L - R);
+  let g = '';
+  for (let y = 1995; y <= 2025; y += 5) g += `<line x1="${X(y)}" x2="${X(y)}" y1="${TOP}" y2="${H - 22}" stroke="#cfcac2"/><text x="${X(y)}" y="${H - 6}" text-anchor="middle">${y}</text>`;
+  cos.forEach((c, i) => {
+    const T = c.timeline || {}, cy = TOP + i * RH + RH / 2;
+    g += `<g data-t="${esc(c.ticker)}"><a href="#${esc(c.ticker)}"><text x="0" y="${cy + 4}"><tspan fill="${col[c.ticker]}">■</tspan> ${esc(c.name.length > 26 ? c.name.slice(0, 25) + '…' : c.name)}</text></a>`;
+    if (T.first) {
+      const a = X(T.first), b = X(T.last + 1), xb = X(Math.max(T.xbrl || T.last + 1, T.first));
+      g += `<rect x="${a}" y="${cy - 6}" width="${Math.max(xb - a, 0)}" height="12" rx="2" fill="#b9b3a9"><title>${esc(c.ticker)}: 10-Ks FY${T.first}–FY${(T.xbrl || T.last + 1) - 1}, before XBRL</title></rect>`;
+      if (T.xbrl && T.xbrl <= T.last) g += `<rect x="${xb + 1}" y="${cy - 6}" width="${Math.max(b - xb - 1, 0)}" height="12" rx="2" fill="#3d3d3d"><title>${esc(c.ticker)}: 10-Ks with XBRL FY${T.xbrl}–FY${T.last}</title></rect>`;
+    } else g += `<text x="${L}" y="${cy + 4}">No 10-K or 20-F yet</text>`;
+    (T.events || []).filter(e => e.k !== 'seg').forEach(e => g += `<g><title>${esc(c.ticker)} ${esc(e.d)} · ${esc(e.t)}</title>${shape(e.k, X(yr(e.d)), cy, 5)}</g>`);
+    g += '</g>';
+  });
+  const used = [...new Set(cos.flatMap(c => ((c.timeline || {}).events || []).map(e => e.k)).filter(k => k !== 'seg'))];
+  const leg = `<div class="tl-leg"><span><i style="background:#b9b3a9"></i>10-K, before XBRL</span><span><i style="background:#3d3d3d"></i>10-K with XBRL</span>${used.map(k => `<span><svg width="14" height="14" viewBox="0 0 14 14">${shape(k, 7, 7, 4)}</svg>${TLK[k].name}</span>`).join('')}</div>`;
+  return `${leg}<div class="scroll"><svg class="cov" viewBox="0 0 ${W} ${H}" role="img" aria-label="EDGAR coverage by company">${g}</svg></div>`;
+}
+
+function lineChart(cos, col, years, f, o) {
+  const W = 460, H = 230, L = 50, R = 22, TOP = 10, B = 24;
+  const S = cos.map(c => ({t: c.ticker, n: c.name, v: years.map(fy => { const r = (c.trend || []).find(r => r.fy === fy); return r && !r.split ? f(r, c) : null; })})).filter(s => s.v.some(v => v != null));
+  if (!S.length) return '';
+  const all = S.flatMap(s => s.v).filter(v => v != null);
+  let lo = Math.min(o.zero ? 0 : Infinity, ...all), hi = Math.max(o.zero ? 0 : -Infinity, ...all);
+  if (o.lo != null) lo = Math.max(lo, o.lo); if (o.hi != null) hi = Math.min(hi, o.hi);
+  if (o.ref != null) hi = Math.max(hi, o.ref);
+  const span = hi - lo || 1, p = 10 ** Math.floor(Math.log10(span / 4)), st = [1, 2, 2.5, 5, 10].map(k => k * p).find(k => span / k <= 5);
+  lo = Math.floor(lo / st + 1e-9) * st; hi = Math.ceil(hi / st - 1e-9) * st; if (hi === lo) hi = lo + st;
+  const x = i => L + (years.length === 1 ? 0.5 : i / (years.length - 1)) * (W - L - R);
+  const y = v => TOP + (hi - Math.min(Math.max(v, lo), hi)) / (hi - lo) * (H - TOP - B);
+  let g = '';
+  for (let v = lo; v <= hi + st / 2; v += st) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="${Math.abs(v) < st / 1e6 ? 'z' : 'g'}"/><text x="${L - 5}" y="${y(v) + 4}" text-anchor="end">${o.tick(v)}</text>`;
+  if (o.ref != null) g += `<line x1="${L}" x2="${W - R}" y1="${y(o.ref)}" y2="${y(o.ref)}" class="one"/>`;
+  g += years.map((fy, i) => (years.length <= 9 || i % 2 === 0) ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">FY${String(fy).slice(2)}</text>` : '').join('');
+  S.forEach(s => {
+    let d = '', pen = false;
+    s.v.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); pen = true; });
+    g += `<g data-t="${esc(s.t)}"><path class="ln" d="${d}" stroke="${col[s.t]}"/>${s.v.map((v, i) => v == null ? '' : `<circle cx="${x(i)}" cy="${y(v)}" r="${v < lo || v > hi ? 3.6 : 2.6}" fill="${v < lo || v > hi ? 'var(--bg)' : col[s.t]}" stroke="${col[s.t]}" stroke-width="1.6"><title>${esc(s.n)} FY${years[i]}: ${o.fmt(v)}${v < lo || v > hi ? ' (off the scale)' : ''}</title></circle>`).join('')}</g>`;
+  });
+  return `<figure class="ic"><figcaption>${o.title}${o.sub ? `<small>${o.sub}</small>` : ''}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title)}">${g}</svg></figure>`;
+}
+
+function totalsChart(cos, years) {
+  const W = 460, H = 230, L = 50, R = 10, TOP = 10, B = 36;
+  const agg = years.map(fy => { let rev = 0, ni = 0, n = 0; cos.forEach(c => { const r = (c.trend || []).find(r => r.fy === fy); if (r && !r.split && r.rev != null && r.ni != null) { rev += r.rev; ni += r.ni; n++; } }); return {fy, rev, ni, n}; });
+  if (!agg.some(a => a.n)) return '';
+  const tick = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1e12 ? (a / 1e12).toFixed(1) + 'T' : a >= 1e9 ? +(a / 1e9).toFixed(1) + 'B' : a ? (a / 1e6).toFixed(0) + 'M' : '0'); };
+  let hi = Math.max(0, ...agg.map(a => a.rev)), lo = Math.min(0, ...agg.map(a => a.ni));
+  const span = hi - lo || 1, p = 10 ** Math.floor(Math.log10(span / 4)), st = [1, 2, 2.5, 5, 10].map(k => k * p).find(k => span / k <= 5);
+  lo = Math.floor(lo / st + 1e-9) * st; hi = Math.ceil(hi / st - 1e-9) * st;
+  const bw = (W - L - R) / years.length, x = i => L + bw * i + bw / 2, y = v => TOP + (hi - v) / (hi - lo) * (H - TOP - B);
+  let g = '';
+  for (let v = lo; v <= hi + st / 2; v += st) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="${Math.abs(v) < st / 1e6 ? 'z' : 'g'}"/><text x="${L - 5}" y="${y(v) + 4}" text-anchor="end">${tick(v)}</text>`;
+  agg.forEach((a, i) => {
+    if (!a.n) return;
+    const w = bw * 0.36;
+    g += `<rect x="${x(i) - bw * 0.19 - w / 2}" y="${y(a.rev)}" width="${w}" height="${Math.max(1, y(0) - y(a.rev))}" fill="#1f4e79"><title>FY${a.fy} revenue, ${a.n} companies: $${mil(a.rev)}M</title></rect>`;
+    g += `<rect x="${x(i) + bw * 0.19 - w / 2}" y="${Math.min(y(a.ni), y(0))}" width="${w}" height="${Math.max(1, Math.abs(y(a.ni) - y(0)))}" fill="${a.ni < 0 ? '#c8371e' : '#d9a521'}"><title>FY${a.fy} net income, ${a.n} companies: $${mil(a.ni)}M</title></rect>`;
+    g += `<text x="${x(i)}" y="${H - 20}" text-anchor="middle">FY${String(a.fy).slice(2)}</text><text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="10">n=${a.n}</text>`;
+  });
+  return `<figure class="ic"><figcaption><i class="sw" style="display:inline-block;width:10px;height:10px;background:#1f4e79"></i> Revenue and <i class="sw" style="display:inline-block;width:10px;height:10px;background:#d9a521"></i> net income, industry total<small>Sum over companies with both figures that year (n under each year); n changes as companies enter or leave. Red bars are losses.</small></figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Industry total revenue and net income">${g}</svg></figure>`;
+}
+
+function industryView(g) {
+  const cos = DATA.filter(x => x.group === g), groups = [...new Set(DATA.map(x => x.group))], gi = groups.indexOf(g);
+  const col = {}; cos.forEach((c, i) => col[c.ticker] = PAL[i % PAL.length]);
+  const prev = groups[gi - 1], next = groups[gi + 1];
+  const nav = `<div class="nav"><a href="#list">← Company list</a><select id="indsel" aria-label="Go to industry">${groups.map(x => `<option value="ind/${slug(x)}"${x === g ? ' selected' : ''}>${esc(x)} (${DATA.filter(c => c.group === x).length})</option>`).join('')}</select>
+    <span class="pn">${prev ? `<a href="#ind/${slug(prev)}" title="${esc(prev)}">← Previous industry</a>` : ''}${next ? `<a href="#ind/${slug(next)}" title="${esc(next)}">Next industry →</a>` : ''}</span></div>`;
+  const first = Math.min(...cos.map(c => (c.timeline || {}).first || 9999));
+  const stopped = cos.filter(c => c.stopped), ch11 = cos.filter(c => ((c.timeline || {}).events || []).some(e => e.k === 'ch11'));
+  const lead = `<p class="lead">${cos.length} companies · 10-Ks on EDGAR from FY${first}`
+    + (stopped.length ? ` · ${stopped.length} no longer file${stopped.length === 1 ? 's' : ''} 10-Ks (${stopped.map(c => `<a href="#${esc(c.ticker)}">${esc(c.ticker)}</a>`).join(', ')})` : '')
+    + (ch11.length ? ` · Chapter 11 at ${ch11.map(c => `<a href="#${esc(c.ticker)}">${esc(c.ticker)}</a>`).join(', ')}` : '') + '</p>';
+  const maxFy = Math.max(2018, ...cos.flatMap(c => (c.trend || []).map(r => r.fy)));
+  const years = []; for (let fy = 2018; fy <= maxFy; fy++) years.push(fy);
+  const tB = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1e12 ? +(a / 1e12).toFixed(1) + 'T' : a >= 1e9 ? +(a / 1e9).toFixed(1) + 'B' : a ? +(a / 1e6).toFixed(0) + 'M' : '0'); };
+  const fB = v => '$' + mil(v) + 'M';
+  const base = {};
+  cos.forEach(c => { const r = (c.trend || []).filter(r => r.fy >= 2018 && !r.split && r.rev > 0)[0]; if (r) base[c.ticker] = r; });
+  const charts = [
+    lineChart(cos, col, years, r => r.rev, {title: 'Revenue', zero: true, tick: tB, fmt: fB}),
+    lineChart(cos, col, years, (r, c) => base[c.ticker] && r.rev != null && r.fy >= base[c.ticker].fy ? r.rev / base[c.ticker].rev * 100 : null, {title: 'Revenue growth, first year shown = 100', sub: 'FY2018, or the first later year with revenue. Off-scale values above 400 are pinned to the top (hollow points)', zero: true, hi: 400, ref: 100, tick: v => +v.toFixed(0), fmt: v => v.toFixed(0)}),
+    lineChart(cos, col, years, r => r.rev > 0 && r.ni != null ? r.ni / r.rev : null, {title: 'Net margin', sub: 'Net income / revenue. Axis limited to −100% to +60%; values beyond are pinned to the edge (hollow points)', zero: true, lo: -1, hi: 0.6, tick: v => Math.round(v * 100) + '%', fmt: v => (v * 100).toFixed(1) + '%'}),
+    lineChart(cos, col, years, r => r.fcf, {title: 'Free cash flow', sub: 'Operating cash flow − capital expenditures', zero: true, tick: tB, fmt: fB}),
+    lineChart(cos, col, years, r => r.liab != null && r.assets ? r.liab / r.assets : null, {title: 'Leverage: total liabilities / total assets', sub: 'Above the dashed line at 1 means negative equity. Axis capped at 2', zero: true, hi: 2, ref: 1, tick: v => v.toFixed(2), fmt: v => v.toFixed(2)}),
+    lineChart(cos, col, years, r => r.debt != null && r.eq > 0 ? r.debt / r.eq : null, {title: 'Debt / equity', sub: 'Not shown when equity is negative or debt is not tagged. Axis capped at 8', zero: true, hi: 8, tick: v => +v.toFixed(1), fmt: v => v.toFixed(2)}),
+    totalsChart(cos, years),
+  ].join('');
+  const leg = `<div class="ileg" role="list">${cos.map(c => `<a role="listitem" href="#${esc(c.ticker)}" data-t="${esc(c.ticker)}"><i style="background:${col[c.ticker]}"></i>${esc(c.ticker)}</a>`).join('')}</div>`;
+  return `<div class="ind">${nav}<h1>${esc(g)}</h1>${lead}
+    <h2>Latest 10-K, side by side</h2><p class="sub2">$ in billions, from each company's latest annual report (10-K, or 20-F for foreign filers). Click a column header to sort; click again to reverse. Hover over a company in the legend or a row to pick out its lines in the charts below.</p>
+    ${compareTable(cos, col)}
+    <h2>EDGAR coverage and events</h2><p class="sub2">Fiscal years with a 10-K on EDGAR, with listing, merger or spin-off, Chapter 11 and delisting events. Hover over a mark for detail; click a name to open the company.</p>
+    ${coverageChart(cos, col)}
+    <h2>Trends since FY2018</h2><p class="sub2">Each fiscal year as first reported in that year's own annual report. Same definitions as the company pages. Hover over a point for its value; hover over a ticker to pick out one company.</p>
+    ${leg}<div class="ics">${charts}</div></div>`;
+}
+
+function wireIndustry(box) {
+  const root = box.querySelector('.ind'); if (!root) return;
+  const sel = document.getElementById('indsel');
+  if (sel) sel.addEventListener('change', () => { location.hash = sel.value; });
+  const on = t => { root.classList.add('hl'); root.querySelectorAll('[data-t]').forEach(el => el.classList.toggle('on', el.dataset.t === t)); };
+  const off = () => { root.classList.remove('hl'); root.querySelectorAll('[data-t].on').forEach(el => el.classList.remove('on')); };
+  root.querySelectorAll('.ileg a, table.it tbody tr, svg.cov g[data-t]').forEach(el => { el.addEventListener('mouseenter', () => on(el.dataset.t)); el.addEventListener('mouseleave', off); });
+  const tb = root.querySelector('table.it');
+  tb.querySelectorAll('thead th').forEach(th => th.addEventListener('click', () => {
+    const i = +th.dataset.i, asc = th.getAttribute('aria-sort') === 'descending' ? true : i < 3;
+    tb.querySelectorAll('thead th').forEach(h => h.removeAttribute('aria-sort'));
+    th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+    const rows = [...tb.tBodies[0].rows];
+    const val = r => { const v = r.cells[i].dataset.v; return v === '' ? null : i < 3 ? v : +v; };
+    rows.sort((a, b) => { const x = val(a), y = val(b); if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * (asc ? 1 : -1); });
+    rows.forEach(r => tb.tBodies[0].appendChild(r));
+  }));
+}
+
 function route() {
   const t = decodeURIComponent(location.hash.slice(1));
   const box = document.getElementById('co');
-  if (!t || !/^[A-Z][A-Z.-]{0,9}$/.test(t)) { document.body.classList.remove('view'); return; }
+  const isInd = t.startsWith('ind/');
+  if (!t || !(isInd || /^[A-Z][A-Z.-]{0,9}$/.test(t))) { document.body.classList.remove('view'); return; }
   document.body.classList.add('view');
   if (!DATA) {
     box.innerHTML = '<p class="empty">Loading company data…</p>';
     load().then(route, e => { box.innerHTML = `<p class="empty">Could not load the company data (${esc(e.message)}). <a href="#list">Back to the list</a></p>`; });
+    return;
+  }
+  if (isInd) {
+    const g = [...new Set(DATA.map(x => x.group))].find(x => 'ind/' + slug(x) === t);
+    box.innerHTML = g ? industryView(g) : `<p class="empty">No such industry. <a href="#list">Back to the list</a></p>`;
+    if (g) wireIndustry(box);
+    window.scrollTo(0, 0);
     return;
   }
   const c = DATA.find(x => x.ticker === t);
