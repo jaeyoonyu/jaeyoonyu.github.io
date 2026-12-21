@@ -67,10 +67,21 @@ table.num td[title]{cursor:help}
 table.num tr.tot td{border-top:1.5px solid var(--ink);font-weight:700}
 table.num td .pc{display:block;font-size:12px;color:var(--ink3)}
 table.num td:first-child{min-width:170px}
-.nt{width:max-content!important;max-width:none;border-collapse:collapse;font-size:14px;margin-top:4px} .nt th,.nt td{padding:3px 16px 3px 0;text-align:left;white-space:nowrap;border-bottom:1px solid #d6d1c9;font-variant-numeric:tabular-nums}
+.nt{width:100%!important;max-width:100%;border-collapse:collapse;font-size:14px;margin-top:4px} .nt th,.nt td{padding:3px 12px 3px 0;text-align:left;white-space:nowrap;border-bottom:1px solid #d6d1c9;font-variant-numeric:tabular-nums}
+.nt td:first-child{white-space:normal;min-width:120px} .nt th:last-child,.nt td:last-child{padding-right:0}
 .nt thead th{font-size:12px;color:var(--ink2);font-weight:600;border-bottom:2px solid var(--ink)} .nt th.r,.nt td:nth-child(n+5){text-align:right}
 .nt tr.gh th{padding-top:16px;font-size:15px;border-bottom:2px solid var(--ink)} .nt tr.gh th span{color:var(--ink3);font-weight:400}
 .nt td.tk{color:var(--brick);font-size:13px} .nt td.per{color:var(--ink2);font-size:13px} .nt td.neg{color:var(--brick)} .nt .none{color:#a39d94} .nt td[title]{cursor:help}
+@media (max-width:980px){.nt{font-size:13px} .nt th,.nt td{padding-right:8px} .nt td.per,.nt td.tk{font-size:12px}}
+@media (max-width:760px){
+ #names .scroll{overflow:visible} .nt thead{display:none} .nt,.nt tbody,.nt tr{display:block;width:100%}
+ .nt tr.gh th{display:block;width:100%;box-sizing:border-box} .nt tr.li{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 10px;padding:8px 0;border-bottom:1px solid #d6d1c9}
+ .nt tr.li td{border:0;padding:0;text-align:left!important;white-space:normal}
+ .nt tr.li td:nth-child(1){grid-column:1/3;font-weight:600} .nt tr.li td:nth-child(2){text-align:right!important}
+ .nt tr.li td:nth-child(n+5)::before{display:block;font-size:11px;color:var(--ink3)}
+ .nt tr.li td:nth-child(5)::before{content:'Total assets'} .nt tr.li td:nth-child(6)::before{content:'Revenue'} .nt tr.li td:nth-child(7)::before{content:'Net income'}
+ .nt tr.li td:nth-child(8)::before{content:'Free cash flow'} .nt tr.li td:nth-child(9)::before{content:'Public float'}
+}
 .trs{display:flex;flex-wrap:wrap;gap:10px 24px;margin:6px 0 10px} figure.tr{margin:0;width:270px} figure.tr figcaption{font-size:13px;font-weight:600;margin-bottom:2px}
 figure.tr svg{width:100%;height:auto;display:block} figure.tr text{font-size:10px;fill:var(--ink2);font-variant-numeric:tabular-nums} figure.tr .g{stroke:#d6d1c9} figure.tr .z{stroke:var(--ink)} figure.tr figcaption .sw{display:inline-block;width:9px;height:9px;margin:0 4px 0 0;vertical-align:baseline} figure.tr .neq{fill:var(--brick);font-weight:600} figure.tr .one{stroke:#8a8378;stroke-dasharray:3 3}
 table.tt td.neg{color:var(--brick)} table.num.tt{width:max-content!important} table.tt td:first-child{white-space:nowrap} table.tt th,table.tt td{padding-left:18px}
