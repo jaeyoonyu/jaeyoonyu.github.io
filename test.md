@@ -17,6 +17,9 @@ title: "Test"
 <p><a href="/capital-markets/" target="_blank" rel="noopener" style="display:inline-block;padding:.45em 1em;border-radius:8px;background:#3333b3;color:#fff;font-weight:700;text-decoration:none">🏛️ Capital Markets: Companies in Their SEC Filings ↗</a>
 <span style="font-size:.8em;opacity:.75">&nbsp;Walmart, Costco, Oracle, United Airlines, Papa John's, Domino's, Deckers, Crocs and Nike from their SEC filings: an overview, financial statements with their XBRL elements, segment revenue, stock price with earnings releases, shares outstanding, fiscal calendars and major filings.</span></p>
 
+<p><a href="/company-list/" target="_blank" rel="noopener" style="display:inline-block;padding:.45em 1em;border-radius:8px;background:#c8371e;color:#fff;font-weight:700;text-decoration:none">🗂️ Company List: 132 Companies on SEC EDGAR ↗</a>
+<span style="font-size:.8em;opacity:.75">&nbsp;Well-known U.S. companies by industry, bankrupt ones included: the years of 10-Ks on EDGAR, IPO and Chapter 11 dates, latest 10-K figures, and for each company a timeline, trends since FY2018 (revenue, net income, cash flow, leverage), segment history and its 10-K and proxy filings.</span></p>
+
 Materials being tested before they move to a course page.
 
 ## 🏢 Real-Company Cases (ACC250)
