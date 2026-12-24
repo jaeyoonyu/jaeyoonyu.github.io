@@ -7,7 +7,7 @@ title: "About me"
 
 Please click here to view my <a href="{{ site.baseurl }}/assets/JaeyoonYu_CV.pdf?v=7338bf48" target="_blank">Curriculum Vitae.</a>
 
-Check this out for my slide deck - <a href="{{ site.baseurl }}/assets/CMU-CBA-AI-talk-20260827.html?v=bdbf502b" target="_blank">Use of AI for teaching</a>
+Check this out for my slide deck - <a href="{{ site.baseurl }}/assets/CMU-CBA-AI-talk-20260827.html?v=f26866fe" target="_blank">Use of AI for teaching</a>
 
 Explore <a href="{{ site.baseurl }}/fs/"><b>Financials</b></a> - balance sheets, income statements, and ratios of U.S. companies, built from SEC filings
 
