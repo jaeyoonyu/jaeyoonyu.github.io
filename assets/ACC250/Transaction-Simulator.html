@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transaction Simulator | ACC250</title>
+<script>
+/* ------------------------------------------------------------------
+   Add accounts and transactions here. Nothing else needs to change.
+   Each transaction stands alone: the page shows only its own effect.
+
+   ACCOUNTS  type: A asset, L liability, E contributed capital,
+                   R revenue, X expense, V dividends
+             Every account here is a line of the statements, used or not.
+             A T-account appears once a transaction uses the account.
+   TRANSACTIONS
+     short   name in the list
+     text    the sentence; {amt} is the amount, which can be edited on the page
+     lines   [account, 'Dr' or 'Cr']            uses the amount
+             [account, 'Dr' or 'Cr', 300]       a fixed amount
+             [account, 'Dr' or 'Cr', a => a/2]  computed from the amount
+     cash    needed when Cash is in the entry: [section, what the cash is],
+             section O operating, I investing, F financing
+     none    why a statement does not change, by view: IS, RE, CF, BS
+   The page checks every entry when it loads and shows a red box if one is wrong.
+   ------------------------------------------------------------------ */
+const COMPANY = 'Family Pizzeria, Inc.';
+const PERIOD = { name: 'January 2027', end: 'January 31, 2027', span: 'For the Month Ended January 31, 2027' };
+
+const ACCOUNTS = {
+  cash:    { name: 'Cash',                type: 'A' },
+  ar:      { name: 'Accounts Receivable', type: 'A' },
+  supp:    { name: 'Supplies',            type: 'A' },
+  equip:   { name: 'Equipment',           type: 'A' },
+  ap:      { name: 'Accounts Payable',    type: 'L' },
+  note:    { name: 'Notes Payable',       type: 'L' },
+  capital: { name: 'Contributed Capital', type: 'E' },
+  rev:     { name: 'Revenues',            type: 'R' },
+  suppx:   { name: 'Supplies Expense',    type: 'X' },
+  salx:    { name: 'Salaries Expense',    type: 'X' },
+  div:     { name: 'Dividends',           type: 'V' },
+};
+
+const TRANSACTIONS = [
+  { short: 'Family invests', amount: 100000,
+    text: 'Family members invest {amt} in cash and become shareholders.',
+    lines: [['cash', 'Dr'], ['capital', 'Cr']],
+    cash: ['F', 'Cash from shareholders'],
+    none: { IS: 'Money from shareholders is not revenue.', RE: 'Net income does not change.' } },
+
+  { short: 'Cash sales', amount: 1000,
+    text: 'The pizzeria sells pizzas for {amt} and customers pay in cash.',
+    lines: [['cash', 'Dr'], ['rev', 'Cr']],
+    cash: ['O', 'Cash from customers'] },
+
+  { short: 'Credit sales', amount: 500,
+    text: 'The pizzeria sells pizzas for {amt} on credit and expects the cash in two weeks.',
+    lines: [['ar', 'Dr'], ['rev', 'Cr']],
+    none: { CF: 'No cash has been received yet.' } },
+];
+</script>
+<style>
+:root{color-scheme:light;--ink:#15181c;--soft:#5b636d;--line:#cfd4da;--rule:#15181c;--bg:#eef0f2;--paper:#fff;
+ --blue:#1f4e9c;--hit:#e3edfb;--green:#0b7a3b;--red:#b3261e;--total:#fff6cc;--hair:#e8ebee}
+*{box-sizing:border-box}
+html{overflow-y:scroll}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #7aa7ea;outline-offset:2px}
+.period{background:var(--ink);color:#fff;font-size:15px;padding:6px 20px}
+.app{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:calc(100vh - 34px)}
+.app.wide{grid-template-columns:minmax(0,1fr)} .app.wide nav{display:none}
+nav{background:var(--paper);border-right:1px solid var(--line);padding:18px 0}
+nav h1{font-size:20px;line-height:1.25;margin:0 18px 14px}
+nav button{display:flex;gap:10px;width:100%;text-align:left;border:0;border-left:5px solid transparent;background:none;padding:10px 14px 10px 13px}
+nav button b{color:var(--soft);min-width:1em}
+nav button:hover{background:#f4f6f8}
+nav button[aria-current=true]{background:var(--hit);border-left-color:var(--blue);font-weight:600}
+main{padding:14px 16px 30px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:16px}
+.plain{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:6px 12px}
+.plain:hover{border-color:var(--soft)}
+.group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.view{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:6px 12px;color:var(--soft)}
+.view b{color:inherit;margin-right:5px}
+.view[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--paper)}
+.seg button{border:0;background:none;padding:6px 12px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+label.check{display:flex;gap:7px;align-items:center;cursor:pointer}
+label.check input{width:18px;height:18px}
+.tx{background:var(--paper);border-left:8px solid var(--blue);padding:10px 20px;margin-bottom:14px;font-size:26px;line-height:1.5}
+.tx .n{color:var(--blue);font-weight:700;margin-right:8px}
+.amt{white-space:nowrap;font-weight:700}
+.amt input{height:1.3em;line-height:1.15;font-weight:700;border:0;border-bottom:2px dashed var(--blue);background:var(--hit);padding:0 4px;text-align:right;font-variant-numeric:tabular-nums}
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.col{display:grid;gap:14px;min-width:0}
+.panel{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--blue);padding:10px 16px 16px;min-width:0;position:relative}
+.panel.blank{background:#fafbfc;border-top-color:#b9c0c8}.panel.blank .body{color:var(--soft)}
+.panel.blank h2,.panel.blank h2 span{color:#6d757e}
+.panel.blank .re,.panel.blank .ni,.panel.blank .ca{color:inherit}.panel.blank tr.total{background:#f1f2f3}
+.ph{display:inline-block;width:3.4em;height:.72em;background:#dde1e6;border-radius:2px;vertical-align:baseline}.ph.name{width:7.5em}
+.flip{position:absolute;top:10px;right:12px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--soft);font-size:14.5px;padding:1px 10px}
+.flip:hover{border-color:var(--blue);color:var(--blue)}.blank .flip{border-color:var(--blue);color:var(--blue);font-weight:600}
+.panel h2 button{border:0;background:none;padding:0;font-weight:700;text-align:left}
+.panel h2{font-size:20px;margin:0;display:flex;gap:9px;align-items:baseline}
+.panel h2 span{color:var(--blue);margin-right:8px}
+.sub{color:var(--soft);font-size:14.5px;margin:0 0 6px}
+.box{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:17px}
+.st,.je{table-layout:fixed}.st .r{width:36%}
+.je th+th{width:24%}
+td,th{padding:4px 8px;text-align:left;vertical-align:baseline}
+th{font-size:14px;font-weight:600;color:var(--soft);border-bottom:1.5px solid var(--rule);padding-bottom:3px}
+.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.sec td{font-weight:700;padding-top:10px}
+tbody tr.sec:first-child td{padding-top:7px}
+tr.item td:first-child{padding-left:22px}
+tr.item td{border-bottom:1px solid var(--hair)}
+tr.hit{background:var(--hit)}tr.hit td:first-child{box-shadow:inset 4px 0 0 var(--blue)}
+tr.sum td{font-weight:700}tr.sum .r,tr.total .r{border-top:1.5px solid var(--rule)}
+tr.total{background:var(--total)}tr.total td{font-weight:700;vertical-align:bottom}
+tr.sum td,tr.total td{border-top:1.5px solid transparent}tr.dbl td{border-bottom:4px double transparent}
+.dbl .r{border-bottom:4px double var(--rule)}
+.ni{color:var(--green);font-weight:700}.re{color:var(--red);font-weight:700}.ca{color:var(--blue);font-weight:700}
+.eff{font-weight:700}
+.quiet{color:var(--soft)}tr.item td.quiet{font-style:italic}
+.note,.tx,.stack{display:grid}.stack{align-items:start}.note>*,.tx>*,.stack>*{grid-area:1/1}.ghost{visibility:hidden}
+.note{margin:9px 0 0;font-size:16px;color:var(--soft)}.note p{padding-left:8px}.note b{color:var(--ink)}.note p{margin:0}
+.je td{border-bottom:1px solid var(--hair)}.je .cr{padding-left:44px}.je .r+.r{border-left:1px solid var(--hair)}
+.ts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:16px 22px;margin-top:8px}
+.t{display:grid;grid-template-rows:auto 1fr}
+.t h3{font-size:17px;white-space:nowrap;margin:0;text-align:center;border-bottom:2.5px solid var(--rule);padding-bottom:3px}
+.t .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:17px}
+.t .cols>div{padding:3px 5px 2px}.t .cols>div:last-child{padding-right:0}.t .cols>div:first-child{padding-left:0}
+.t .cols>div:first-child{border-right:2.5px solid var(--rule)}
+.t small{color:var(--soft);display:block;font-size:14px;text-align:center}
+.t p{margin:0;display:flex;justify-content:space-between;gap:3px;padding:1px 3px;border-top:1.5px solid transparent;font-variant-numeric:tabular-nums}
+.t p i{font-style:normal;color:var(--soft);font-size:13.5px;font-weight:400;align-self:center}
+.t p.hit{background:var(--hit);font-weight:700}
+.t p.beg{font-weight:700;color:var(--soft)}.t .cols>div:last-child .beg{justify-content:flex-end}
+.err{background:#fde7e5;border:2px solid var(--red);padding:12px 18px;margin-bottom:16px;white-space:pre-line}
+.intro{max-width:1000px}.intro h2{font-size:22px;margin:26px 0 6px}.intro h2:first-child{margin-top:4px}
+.intro table{background:var(--paper);font-size:18px}.intro td{border-bottom:1px solid var(--hair);padding:7px 12px}.intro th{padding:7px 12px 5px}
+.intro ol{margin:6px 0;padding-left:24px}
+.intro summary{cursor:pointer;color:var(--blue);margin:10px 0}
+.go{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;text-align:left}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 6px;background:#fff;font:inherit;font-size:.88em}
+@media(min-width:1750px){table{font-size:18.5px}.t .cols{font-size:18px}.t h3{font-size:18px}.note{font-size:17px}th{font-size:15px}}
+@media(max-width:1500px){table{font-size:15px}td,th{padding:4px 5px}th{font-size:13px;white-space:nowrap}tr.item td:first-child{padding-left:15px}.je .cr{padding-left:30px}
+ .panel{padding:9px 11px 13px}.t .cols{font-size:14px}.t p{gap:1px;padding:1px 2px}.t p i{font-size:12px}.t h3{font-size:15.5px}.ts{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px 14px}.note{font-size:14.5px}}
+@media(max-width:1240px){.panels{grid-template-columns:repeat(2,minmax(0,1fr))}.col:first-child{grid-row:1/3}}
+@media(max-width:820px){
+ body{font-size:16px}.app{display:block;min-height:0}
+ nav{border-right:0;border-bottom:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap}
+ nav h1{width:100%;margin:0 14px 6px;font-size:18px} nav>div{display:flex;flex-wrap:wrap}
+ nav button{width:auto;border-left:0;border-bottom:3px solid transparent;padding:6px 12px;gap:6px}
+ nav button[aria-current=true]{border-bottom-color:var(--blue)}
+ main{padding:14px 12px 30px}.tx{font-size:20px;padding:12px 14px}
+ .panels{grid-template-columns:minmax(0,1fr)}.col:first-child{grid-row:auto}table{font-size:14.5px}
+ #hide{display:none}
+}
+@media print{nav,.bar,.flip{display:none}.app{display:block}.panel{break-inside:avoid}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="period" id="period"></div>
+<div class="app" id="app">
+  <nav aria-label="Transactions"><h1>Transaction Simulator</h1><div id="list"></div></nav>
+  <main id="main"></main>
+</div>
+<script>
+const VIEWS = {
+  J:  ['Journal Entry', 'j', 'The accounts debited and credited.'],
+  T:  ['T-Accounts', 't', 'Each account, debits on the left and credits on the right.'],
+  BS: ['Balance Sheet', 'b', 'Assets = Liabilities + Shareholders\u2019 Equity.'],
+  IS: ['Income Statement', 'i', 'Revenues \u2212 Expenses = Net Income.'],
+  RE: ['Retained Earnings', 'r', 'Beginning balance + Net Income \u2212 Dividends = Ending balance.'],
+  CF: ['Cash Flows', 'c', 'Cash received and paid: operating, investing, financing.'],
+};
+const PRESETS = { 'Simple': ['BS', 'IS'], 'Main': ['J', 'T', 'BS', 'IS'], 'All': Object.keys(VIEWS) };
+const SECTION = { O: 'Operating Cash', I: 'Investing Cash', F: 'Financing Cash' };
+const DEBIT = { A: 1, X: 1, V: 1, L: -1, E: -1, R: -1 };          // side that raises the account
+const S = { tx: 0, show: ['BS', 'IS'], ask: false, open: new Set(), wide: false,
+            amt: TRANSACTIONS.map(t => t.amount) };              // tx 0 is the Overview
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = n => Math.abs(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const money = n => n < 0 ? `($${num(n)})` : `$${num(n)}`;
+const signed = n => !n ? '' : (n > 0 ? '+$' : '\u2212$') + num(n);
+
+/* ---------- accounting ---------- */
+function entry(i, a = S.amt[i]) {
+  return TRANSACTIONS[i].lines.map(([acc, side, v]) =>
+    ({ i, acc, side, v: typeof v === 'function' ? v(a) : v === undefined ? a : v }));
+}
+function summarize(i) {                                          // the effect of one transaction
+  const bal = {};
+  for (const l of entry(i)) bal[l.acc] = (bal[l.acc] || 0) + (l.side === 'Dr' ? l.v : -l.v) * DEBIT[ACCOUNTS[l.acc].type];
+  const sum = t => Object.keys(bal).filter(k => ACCOUNTS[k].type === t).reduce((s, k) => s + bal[k], 0);
+  const o = { bal, A: sum('A'), L: sum('L'), E: sum('E'), R: sum('R'), X: sum('X'), V: sum('V') };
+  o.NI = o.R - o.X; o.RE = o.NI - o.V; o.SHE = o.E + o.RE;
+  o.cash = bal.cash || 0;
+  return o;
+}
+function check() {
+  const bad = [];
+  TRANSACTIONS.forEach((t, i) => {
+    const at = `Transaction ${i + 1} (${t.short}): `;
+    const miss = t.lines.filter(l => !ACCOUNTS[l[0]]);
+    if (miss.length) return bad.push(at + 'unknown account ' + miss.map(l => l[0]).join(', '));
+    if (t.lines.some(l => l[1] !== 'Dr' && l[1] !== 'Cr')) return bad.push(at + 'each line needs Dr or Cr');
+    const e = entry(i), side = s => e.filter(l => l.side === s).reduce((a, l) => a + l.v, 0);
+    if (Math.abs(side('Dr') - side('Cr')) > .004) bad.push(at + `debits ${money(side('Dr'))}, credits ${money(side('Cr'))}`);
+    const hasCash = e.some(l => l.acc === 'cash');
+    if (hasCash && !(t.cash && SECTION[t.cash[0]])) bad.push(at + 'Cash is in the entry, so "cash" needs a section and a line name');
+    if (!hasCash && t.cash) bad.push(at + '"cash" is given, but Cash is not in the entry');
+  });
+  return bad;
+}
+
+/* ---------- views ---------- */
+const ALL = [...TRANSACTIONS.keys()];
+const USED = new Set(TRANSACTIONS.flatMap(t => t.lines.map(l => l[0])));
+const pick = type => Object.keys(ACCOUNTS).filter(k => ACCOUNTS[k].type === type);
+function row(name, eff, cls = '', color = '') {
+  const c = cls + (!blank && eff && /item/.test(cls) ? ' hit' : '');
+  const v = blank ? PH : signed(eff) || (/sum|total/.test(cls) ? '$0' : '<span class="quiet">\u2013</span>');
+  return `<tr class="${c}"><td class="${color}">${esc(name)}</td><td class="r eff ${color}">${v}</td></tr>`;
+}
+const sec = n => `<tr class="sec"><td colspan="2">${n}</td></tr>`;
+const table = rows => `<div class="box"><table class="st"><thead><tr><th>&nbsp;</th><th class="r">Effect</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+const items = (type, now) => pick(type).map(k => row(ACCOUNTS[k].name, now.bal[k] || 0, 'item')).join('');
+function note(v) {                                                 // keeps room for the longest note
+  const text = t => t.none && t.none[v] ? `<b>No effect.</b> ${esc(t.none[v])}` : v === 'CF' && t.cash ? esc(t.cash[1]) + '.' : '&nbsp;';
+  return '<div class="note">' + TRANSACTIONS.map((t, i) => { const on = i === S.tx - 1 && !blank;
+    return `<p class="${on ? '' : 'ghost'}"${on ? '' : ' aria-hidden="true"'}>${text(t)}</p>`; }).join('') + '</div>';
+}
+
+let blank = false;                                                 // true while a hidden view is drawn: no figure, no highlight, no note
+const PH = '<span class="ph"></span>';
+
+const DRAW = {
+  J() {                                                            // the tallest entry sets the height
+    const line = (l, c) => `<tr><td class="${c}">${esc(ACCOUNTS[l.acc].name)}</td><td class="r">${c ? '' : num(l.v)}</td><td class="r">${c ? num(l.v) : ''}</td></tr>`;
+    const body = e => e.filter(l => l.side === 'Dr').map(l => line(l, '')).join('') + e.filter(l => l.side === 'Cr').map(l => line(l, 'cr')).join('');
+    return '<div class="box stack">' + ALL.map(i => { const on = i === S.tx - 1 && !blank;
+      return `<table class="je${on ? '' : ' ghost'}"${on ? '' : ' aria-hidden="true"'}><thead><tr><th>Account</th><th class="r">Debit</th><th class="r">Credit</th></tr></thead><tbody>${body(entry(i))}</tbody></table>`;
+    }).join('') + (blank ? `<table class="je"><thead><tr><th>Account</th><th class="r">Debit</th><th class="r">Credit</th></tr></thead><tbody><tr><td><span class="ph name"></span></td><td class="r">${PH}</td><td class="r"></td></tr><tr><td class="cr"><span class="ph name"></span></td><td class="r"></td><td class="r">${PH}</td></tr></tbody></table>` : '') + '</div>';
+  },
+  T() {                                                            // the beginning balance, then the entry
+    const every = ALL.map(i => entry(i));
+    return '<div class="ts">' + Object.keys(ACCOUNTS).filter(k => USED.has(k)).map(k => {
+      const type = ACCOUNTS[k].type, up = DEBIT[type] > 0 ? 'Dr' : 'Cr', beg = 'ALE'.includes(type) ? 'Beg. Bal.' : 'Beg. 0';
+      const of = (e, s) => e.filter(l => l.acc === k && l.side === s);
+      const rows = Math.max(...every.flatMap(e => [of(e, 'Dr').length, of(e, 'Cr').length]));
+      const col = s => {
+        const own = blank ? [] : of(every[S.tx - 1], s);
+        return `<div><small>${s === 'Dr' ? 'Debit' : 'Credit'}</small><p class="beg">${s === up ? beg : '&nbsp;'}</p>` +
+          own.map(l => `<p class="hit"><i>(${l.i + 1})</i>${num(l.v)}</p>`).join('') + '<p>&nbsp;</p>'.repeat(rows - own.length) + '</div>';
+      };
+      return `<div class="t"><h3>${esc(ACCOUNTS[k].name)}</h3><div class="cols">${col('Dr')}${col('Cr')}</div></div>`;
+    }).join('') + '</div>';
+  },
+  BS(now) {
+    return table(sec('Assets') + items('A', now) + row('Total Assets', now.A, 'total dbl') +
+      sec('Liabilities') + items('L', now) +
+      sec('Shareholders\u2019 Equity') + items('E', now) + row('Retained Earnings', now.RE, 'item', 're') +
+      row('Total Liabilities & Equity', now.L + now.SHE, 'total dbl'));
+  },
+  IS(now) {
+    return table(items('R', now) + items('X', now) + row('Net Income', now.NI, 'sum dbl', 'ni')) + note('IS');
+  },
+  RE(now) {
+    return table(row('Beg. Retained Earnings', 0, 'item') + row('Net Income', now.NI, 'item', 'ni') + row('Dividends', -now.V, 'item') +
+      row('End. Retained Earnings', now.RE, 'sum dbl', 're')) + note('RE');
+  },
+  CF(now) {
+    const at = (TRANSACTIONS[S.tx - 1].cash || [])[0];
+    return table(Object.keys(SECTION).map(s => row(SECTION[s], s === at ? now.cash : 0, 'item')).join('') +
+      row('Net Cash Change', now.cash, 'sum') + row('Beg. Cash', 0, 'item') + row('End. Cash', now.cash, 'total dbl', 'ca')) + note('CF');
+  },
+};
+const SUB = { BS: () => 'As of ' + PERIOD.end, IS: () => PERIOD.span, RE: () => PERIOD.span, CF: () => PERIOD.span };
+
+/* ---------- page ---------- */
+const COLUMNS = [['J', 'T'], ['BS'], ['IS', 'RE', 'CF']];
+function panels() {
+  const now = summarize(S.tx - 1);
+  return COLUMNS.map(c => '<div class="col">' + c.map(v => {
+    const on = S.show.includes(v), covered = on && S.ask && !S.open.has(v);
+    blank = !on || covered;
+    const body = DRAW[v](now), act = covered ? `data-open="${v}"` : `data-v="${v}"`, word = blank ? 'Show' : 'Hide';
+    blank = false;
+    return `<section class="panel${on && !covered ? '' : ' blank'}" data-view="${v}"><h2><button ${act} title="${word}"><span>${v}</span>${VIEWS[v][0]}</button></h2>` +
+      `<button class="flip" ${act} aria-label="${word} ${VIEWS[v][0]}">${word}</button>` +
+      `<div class="body">${SUB[v] ? `<p class="sub">${SUB[v]()}</p>` : ''}${body}</div></section>`;
+  }).join('') + '</div>').join('');
+}
+function overview() {
+  const ids = [...TRANSACTIONS.keys()], sums = ids.map(summarize);
+  const cells = o => [o.A, o.L, o.SHE, o.NI, o.cash].map(n => `<td class="r">${n ? signed(n) : '0'}</td>`).join('');
+  return `<div class="intro"><h2>Transactions</h2><div class="box"><table><thead><tr><th></th><th>Name</th><th>What happens</th></tr></thead><tbody>` +
+    ids.map(i => `<tr><td>${i + 1}</td><td><button class="go" data-tx="${i + 1}">${esc(TRANSACTIONS[i].short)}</button></td><td>${esc(TRANSACTIONS[i].text).replace('{amt}', money(S.amt[i]))}</td></tr>`).join('') +
+    `</tbody></table></div><h2>How to use</h2><ol><li>Choose a transaction.</li><li>Choose the views to show. A hidden view keeps its table; only the answers are left out.</li><li>Click the amount to change it.</li>
+    <li>Each transaction stands alone: the page shows only its own effect.</li><li>\u201cAsk first\u201d leaves the answers out until you click Show.</li></ol>
+    <h2>Views</h2><div class="box"><table><thead><tr><th></th><th>View</th><th>What it shows</th><th>Key</th></tr></thead><tbody>` +
+    Object.entries(VIEWS).map(([k, v]) => `<tr><td><b>${k}</b></td><td>${v[0]}</td><td>${v[2]}</td><td><kbd>${v[1].toUpperCase()}</kbd></td></tr>`).join('') +
+    `<tr><td></td><td>Other keys</td><td>Previous or next transaction; show the next answer</td><td><kbd>Ctrl</kbd> <kbd>\u2191</kbd> <kbd>\u2193</kbd>; <kbd>N</kbd></td></tr></tbody></table></div>
+    <details><summary>Effect of each transaction (answers)</summary><div class="box"><table><thead><tr><th></th><th></th><th class="r">Assets</th><th class="r">Liabilities</th><th class="r">Equity</th><th class="r">Net income</th><th class="r">Cash</th></tr></thead><tbody>` +
+    ids.map(i => `<tr><td>${i + 1}</td><td>${esc(TRANSACTIONS[i].short)}</td>${cells(sums[i])}</tr>`).join('') +
+    `</tbody></table></div></details></div>`;
+}
+function draw() {
+  $('period').textContent = `${COMPANY} \u00b7 Period: ${PERIOD.name} \u00b7 ${TRANSACTIONS.length} transactions`;
+  $('app').classList.toggle('wide', S.wide);
+  $('list').innerHTML = ['Overview', ...TRANSACTIONS.map(t => t.short)].map((n, i) =>
+    `<button data-tx="${i}" aria-current="${i === S.tx}">${i ? `<b>${i}</b>` : ''}${esc(n)}</button>`).join('');
+  const bad = check(), err = bad.length ? `<div class="err">${esc(bad.join('\n'))}</div>` : '';
+  if (bad.length || !S.tx) { $('main').innerHTML = err || overview(); return save(); }
+  const t = TRANSACTIONS[S.tx - 1], parts = esc(t.text).split('{amt}');
+  const on = p => PRESETS[p].length === S.show.length && PRESETS[p].every(v => S.show.includes(v));
+  $('main').innerHTML = `<div class="bar"><button class="plain" id="hide">${S.wide ? 'Show list' : 'Hide list'}</button>
+    <div class="seg" role="group" aria-label="View sets">${Object.keys(PRESETS).map(p => `<button data-preset="${p}" aria-pressed="${on(p)}">${p}</button>`).join('')}</div>
+    <label class="check"><input type="checkbox" id="ask" ${S.ask ? 'checked' : ''}>Ask first</label>
+    <div class="group" role="group" aria-label="Views">${Object.keys(VIEWS).map(v => `<button class="view" data-v="${v}" aria-pressed="${S.show.includes(v)}"><b>${v}</b>${VIEWS[v][0]}</button>`).join('')}</div>
+    </div>
+    <div class="tx"><div><span class="n">${S.tx}</span>${parts[0]}<span class="amt">$<input id="amt" inputmode="numeric" aria-label="Amount" value="${num(S.amt[S.tx - 1])}"></span>${parts[1] || ''}</div>
+    ${TRANSACTIONS.map((x, i) => `<div class="ghost" aria-hidden="true">${i + 1} ${esc(x.text).replace('{amt}', money(S.amt[i]) + '000')}</div>`).join('')}</div>
+    <div class="panels" id="panels">${panels()}</div>`;
+  fit(); save();
+}
+function fit() { const a = $('amt'); if (a) a.style.width = Math.max(a.value.length, 2) + 1 + 'ch'; }
+function save() {
+  const h = S.tx ? `#t=${S.tx}&show=${S.show.join(',')}${S.ask ? '&ask=1' : ''}` : '#overview';
+  if (location.hash !== h) try { history.replaceState(null, '', h); } catch (e) { /* a preview without an address */ }
+}
+function load() {
+  const p = new URLSearchParams(location.hash.slice(1)), t = parseInt(p.get('t'), 10);
+  S.tx = t >= 1 && t <= TRANSACTIONS.length ? t : 0;
+  if (p.has('show')) S.show = p.get('show').split(',').filter(v => VIEWS[v]);
+  if (p.has('t')) S.ask = p.get('ask') === '1';
+  S.open.clear();
+}
+function go(i) { S.tx = Math.max(0, Math.min(TRANSACTIONS.length, i)); S.open.clear(); draw(); window.scrollTo(0, 0); }
+function toggle(v) {                                               // one press always changes what is seen
+  const on = S.show.includes(v), seen = on && (!S.ask || S.open.has(v));
+  if (!seen) { if (!on) S.show = [...S.show, v]; S.open.add(v); }
+  else if (S.ask) S.open.delete(v);
+  else S.show = S.show.filter(x => x !== v);
+  draw();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.tx !== undefined) go(+d.tx);
+  else if (d.v) toggle(d.v);
+  else if (d.preset) { S.show = [...PRESETS[d.preset]]; draw(); }
+  else if (d.open) { S.open.add(d.open); draw(); }
+  else if (b.id === 'hide') { S.wide = !S.wide; draw(); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'ask') { S.ask = e.target.checked; S.open.clear(); draw(); }
+  if (e.target.id === 'amt') draw();
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'amt') return;
+  const n = Number(e.target.value.replace(/[$,\s]/g, ''));
+  if (n > 0 && n < 1e12) { S.amt[S.tx - 1] = Math.round(n * 100) / 100; $('panels').innerHTML = panels(); }
+  fit();
+});
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); return go(S.tx + (e.key === 'ArrowDown' ? 1 : -1)); }
+  if (e.target.id === 'amt') { if (e.key === 'Enter') e.target.blur(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || !S.tx) return;
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    const box = [...document.querySelectorAll('.box')].find(b => b.scrollWidth > b.clientWidth + 1);
+    if (box) { e.preventDefault(); box.scrollBy({ left: e.key === 'ArrowRight' ? 160 : -160, behavior: 'smooth' }); }
+    return;
+  }
+  const k = e.key.toLowerCase(), v = Object.keys(VIEWS).find(x => VIEWS[x][1] === k);
+  if (v) toggle(v);
+  else if (k === 'n' && S.ask) { const next = Object.keys(VIEWS).find(x => S.show.includes(x) && !S.open.has(x)); if (next) { S.open.add(next); draw(); } }
+});
+window.addEventListener('hashchange', () => { load(); draw(); });
+load(); draw();
+</script>
+</body>
+</html>
