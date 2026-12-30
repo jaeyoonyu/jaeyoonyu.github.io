@@ -42,7 +42,7 @@ Click here for the [Code](https://nbviewer.org/github/jaeyoonyu/jaeyoonyu.github
 <h2> 4. How many clients for each audit firm? </h2>
 {% include client-dist-figure.html %}
 
-Click here for the [Code](https://raw.githack.com/jaeyoonyu/jaeyoonyu.github.io/main/_code/audit-analytics-client-distribution.html).  
+Click here for the [Code](https://nbviewer.org/github/jaeyoonyu/jaeyoonyu.github.io/blob/main/_code/audit-analytics-client-distribution.ipynb).  
 <br>
 
 ---
